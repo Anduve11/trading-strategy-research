@@ -7,6 +7,7 @@ import random
 import time
 from pathlib import Path
 import streamlit as st
+import streamlit.components.v1 as components
 
 
 st.set_page_config(
@@ -31,6 +32,21 @@ MATH_LEVELS = {
 }
 
 
+# Compact selectors use explicit range + operation combinations. Keep the legacy
+# levels for adventures already in progress and historical leaderboard rows.
+MATH_COMBINATIONS = {}
+for range_index, maximum in enumerate((5, 10, 20)):
+    for operation_index, (symbol, kind) in enumerate((("+", "add"), ("−", "subtract"), ("+/−", "mixed"))):
+        level_id = 101 + range_index * 3 + operation_index
+        MATH_COMBINATIONS[(maximum, symbol)] = level_id
+        MATH_LEVELS[level_id] = {
+            "label": f"0–{maximum} · {symbol}", "max": maximum, "kind": kind,
+            "summary": f"Numbers 0–{maximum} · {symbol}",
+            "score_weight": (1, 2, 4)[range_index] + operation_index,
+        }
+DEFAULT_MATH_LEVEL = MATH_COMBINATIONS[(10, "+/−")]
+
+
 WORLDS = [
     {"place": "Sunpetal Meadow", "boss": "Pebblehex", "dragon": "Emberwing", "subtitle": "The Lantern Meadow", "emoji": "🌼", "color": "#f5bd48", "hp": 50, "background": "world_meadow.webp", "element": "sun"},
     {"place": "Whispering Woods", "boss": "Bramblewyn", "dragon": "Briarclaw", "subtitle": "The Emerald Canopy", "emoji": "🌿", "color": "#47a772", "hp": 100, "background": "world_forest.webp", "element": "leaf"},
@@ -41,12 +57,12 @@ WORLDS = [
 
 
 GEAR = {
-    "fire_breath": {"label": "FIRE", "name": "Fire Breath", "emoji": "🔥", "questions": 5, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
-    "dragon_shield": {"label": "Health Boost", "name": "Health Boost", "emoji": "❤️", "questions": 5, "damage": 0, "heal": 25, "kind": "heal", "effect": "heal", "color": "#65db8c", "description": "Restore 25 hearts, up to 100."},
-    "ice_blast": {"label": "ICE", "name": "Ice Blast", "emoji": "❄️", "questions": 7, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
-    "thunder_roar": {"label": "THUNDER", "name": "Thunder Roar", "emoji": "⚡", "questions": 10, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
-    "starfire": {"label": "STARFIRE", "name": "Starfire Spiral", "emoji": "🌠", "questions": 15, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
-    "skyblade": {"label": "SWORD", "name": "Skyblade Sword", "emoji": "⚔️", "questions": 20, "damage": 150, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
+    "fire_breath": {"label": "FIRE", "name": "Fire Breath", "emoji": "🔥", "questions": 3, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
+    "dragon_shield": {"label": "Health Boost", "name": "Health Boost", "emoji": "❤️", "questions": 3, "damage": 0, "heal": 25, "kind": "heal", "effect": "heal", "color": "#65db8c", "description": "Restore 25 hearts, up to 100."},
+    "ice_blast": {"label": "ICE", "name": "Ice Blast", "emoji": "❄️", "questions": 5, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
+    "thunder_roar": {"label": "THUNDER", "name": "Thunder Roar", "emoji": "⚡", "questions": 7, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
+    "starfire": {"label": "STARFIRE", "name": "Starfire Spiral", "emoji": "🌠", "questions": 10, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
+    "skyblade": {"label": "SWORD", "name": "Skyblade Sword", "emoji": "⚔️", "questions": 12, "damage": 150, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
 }
 
 TRAVEL_SECONDS = 2.8
@@ -409,7 +425,7 @@ DRAGON_CSS = r"""
 .dragon-rider {position:absolute;z-index:3;bottom:5%;background-repeat:no-repeat;background-position:center bottom;background-size:contain;filter:drop-shadow(0 11px 8px #17223866);transform-origin:center bottom}
 .dragon-rider.hero {left:4%;width:34%;height:55%;background-image:var(--hero-art);animation:hero-dragon-flight 4s ease-in-out infinite}
 .dragon-rider.enemy {right:2.5%;width:var(--enemy-width);height:var(--enemy-height);background-image:var(--enemy-art);animation:enemy-dragon-flight 3.5s ease-in-out infinite}
-.dragon-rider.hero.rider-kate {--hero-art:url('/app/static/dragon_rider_kate.webp')}.dragon-rider.hero.rider-lola {--hero-art:url('/app/static/dragon_rider_lola.webp')}.dragon-rider.enemy {--enemy-art:url('/app/static/dragon_rider_maldred.webp')}
+.dragon-rider.hero.rider-kate {--hero-art:url('/app/static/dragon_rider_kate.webp')}.dragon-rider.hero.rider-lola {--hero-art:url('/app/static/dragon_rider_lola_pink.webp')}.dragon-rider.enemy {--enemy-art:url('/app/static/dragon_rider_maldred.webp')}
 .dragon-rider.hero.hurt {animation:hero-hit .5s ease-in-out 1,hero-dragon-flight 4s ease-in-out infinite}
 .dragon-rider.enemy.hurt {animation:enemy-hit .65s ease-in-out 1,enemy-dragon-flight 3.5s ease-in-out infinite;filter:drop-shadow(0 10px 9px #20152b77) saturate(.7)}
 .dragon-rider.enemy.defeated {animation:dragon-fade-away 2.5s cubic-bezier(.2,.7,.2,1) forwards}
@@ -450,9 +466,9 @@ DRAGON_CSS = r"""
 .challenge-dragon-banner {position:relative;height:clamp(185px,32vh,300px);overflow:hidden;margin:.3rem 0 .6rem;border:4px solid white;border-radius:22px;box-shadow:0 9px 24px #2c2c5a33;background:linear-gradient(180deg,#74c9ee,#e6f8ff 62%,#76c67e 63%);}
 .challenge-dragon-sprite {position:absolute;bottom:-3%;width:37%;height:95%;background-size:contain;background-position:center bottom;background-repeat:no-repeat;filter:drop-shadow(0 4px 6px #18233b55)}
 .challenge-dragon-sprite.good {left:1%;background-image:var(--hero-art)}.challenge-dragon-sprite.bad {right:1%;background-image:var(--enemy-art)}
-.challenge-dragon-banner.player-kate {--hero-art:url('/app/static/dragon_rider_kate.webp');--enemy-art:url('/app/static/dragon_rider_maldred.webp')}.challenge-dragon-banner.player-lola {--hero-art:url('/app/static/dragon_rider_lola.webp');--enemy-art:url('/app/static/dragon_rider_maldred.webp')}
+.challenge-dragon-banner.player-kate {--hero-art:url('/app/static/dragon_rider_kate.webp');--enemy-art:url('/app/static/dragon_rider_maldred.webp')}.challenge-dragon-banner.player-lola {--hero-art:url('/app/static/dragon_rider_lola_pink.webp');--enemy-art:url('/app/static/dragon_rider_maldred.webp')}
 .challenge-dragon-sprite.good.defeated {animation:dragon-fade-away 2.5s cubic-bezier(.2,.7,.2,1) forwards}
-.travel-screen.rider-kate {--travel-rider:url('/app/static/dragon_rider_kate.webp')}.travel-screen.rider-lola {--travel-rider:url('/app/static/dragon_rider_lola.webp')}
+.travel-screen.rider-kate {--travel-rider:url('/app/static/dragon_rider_kate.webp')}.travel-screen.rider-lola {--travel-rider:url('/app/static/dragon_rider_lola_pink.webp')}
 .challenge-bolt {position:absolute;left:69%;top:35%;font-size:2rem;filter:drop-shadow(0 0 14px #e452ff);animation:bolt-swoop 3.5s linear infinite}
 .challenge-hp {position:absolute;z-index:4;left:3%;bottom:2%;width:41%;padding:.3rem .4rem;border-radius:13px;background:#182347bd;color:#fff;text-align:center;font-weight:1000;font-size:.78rem;text-shadow:0 1px 3px #111}
 .challenge-hp .health-track {height:10px;border:2px solid #fff;border-radius:999px;overflow:hidden}.challenge-hp .health-fill {display:block;height:100%;background:linear-gradient(90deg,#60dc85,#f5d54d)}
@@ -603,12 +619,41 @@ HEALTH_CSS = r"""
 .heal-pop {position:absolute;z-index:9;left:18%;bottom:45%;color:#bcffcb;font-size:2rem;font-weight:1000;text-shadow:0 2px 5px #145435;animation:damage-float 1.5s ease-out forwards;pointer-events:none}
 @media(prefers-reduced-motion:reduce) {.st-key-ready_gear_tray button,.st-key-ready_gear_tray [class*="st-key-equip_"]::before {animation:none!important;box-shadow:0 0 0 7px #ffda38,0 0 25px #ffda38!important}}
 """
-CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + GEAR_CSS + HEALTH_CSS + "</style>")
+FIT_CSS = r"""
+/* Leave room for browser chrome and navigation; do not consume the full screen. */
+.st-key-navigation_reset {display:none!important}
+:root {--play-height:clamp(240px,calc(100svh - 240px),700px)}
+[data-testid="stElementContainer"]:has(iframe[height="0"]) {height:0!important;min-height:0!important;margin:0!important;padding:0!important}
+.dragon-arena {height:var(--play-height)!important;min-height:240px!important;max-height:700px!important;container-type:inline-size}
+.drg-map-wrap,.st-key-dragon_world_map {height:clamp(240px,calc(100svh - 240px),690px)!important;min-height:240px!important;max-height:690px!important}
+.travel-screen {height:clamp(240px,calc(100svh - 160px),660px)!important;min-height:240px!important}
+.challenge-dragon-banner {height:clamp(80px,17svh,150px)!important}
+.st-key-dragon_store [class*="st-key-buy_"] button {height:62px!important;min-height:62px!important}
+.st-key-dragon_store button p {line-height:1.25!important}
+.st-key-ready_gear_tray {top:17%}
+.st-key-ready_gear_tray button {min-height:88px!important}
+.dragon-rider.enemy {width:min(var(--enemy-width),calc(var(--play-height) * var(--enemy-factor)))!important}
+.dragon-rider.enemy .rider-health {top:0!important;z-index:4}
+.enemy-body .shadow-bolt {--bolt-end-x:calc(100% - 75.5cqw)}
+.st-key-compact_math_pickers [data-testid="stHorizontalBlock"] {flex-wrap:nowrap!important;gap:.4rem}
+.st-key-compact_math_pickers [data-testid="stColumn"] {min-width:0!important}
+.st-key-compact_math_pickers [role="radiogroup"] {gap:.3rem!important;flex-wrap:nowrap!important}
+.st-key-compact_math_pickers label {border:2px solid #d0bce9;border-radius:999px;background:white;min-height:42px;padding:.25rem .55rem!important;margin:0!important;color:#302853!important;cursor:pointer}
+.st-key-compact_math_pickers label p {font-weight:900!important;font-size:.88rem!important;color:#302853!important;white-space:nowrap}
+.st-key-compact_math_pickers label > div:first-child {display:none}
+.st-key-compact_math_pickers label:has(input:checked) {background:#ffec8a;border-color:#7855b4;box-shadow:0 0 0 2px #d6c2f0}
+@media(max-width:700px) {
+ .st-key-compact_math_pickers label {padding:.2rem .3rem!important}
+ .st-key-compact_math_pickers label p {font-size:.74rem!important}
+ .st-key-ready_gear_tray {width:85%!important}
+}
+"""
+CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + GEAR_CSS + HEALTH_CSS + FIT_CSS + "</style>")
 
 
 def init_state() -> None:
     defaults = {
-        "screen": "map", "player": "Kate", "math_level": 1,
+        "screen": "map", "player": "Kate", "math_level": DEFAULT_MATH_LEVEL,
         "unlocked_world": 0, "completed_worlds": [], "active_world": 0,
         "enemy_hp": 0, "hero_hp": 100, "gear_inventory": [], "challenge_item": None,
         "challenge_questions": [], "challenge_index": 0, "challenge_attempt": 0,
@@ -643,7 +688,7 @@ def inline_art(filename: str) -> str:
 
 # Embed only artwork used on the current screen. This avoids sending the full
 # art library with every interaction and does not depend on static URL routing.
-player_art = f"dragon_rider_{str(S.get('player', 'Kate')).lower()}.webp"
+player_art = "dragon_rider_lola_pink.webp" if S.get("player") == "Lola" else "dragon_rider_kate.webp"
 screen = S.get("screen", "map")
 world_index = max(0, min(len(WORLDS) - 1, int(S.get("active_world", 0))))
 enemy_art = ["enemy_meadow.webp", "enemy_forest.webp", "enemy_crystal.webp", "enemy_storm.webp", "dragon_rider_maldred.webp"][world_index]
@@ -662,7 +707,7 @@ else:
 # Repeating data URLs made every full rerun unnecessarily large on tablets.
 art_variables = []
 for art_file in ("dragon_world_globe.webp", "dragon_rider_kate.webp",
-                 "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
+                 "dragon_rider_lola_pink.webp", "dragon_rider_maldred.webp",
                  "enemy_meadow.webp", "enemy_forest.webp", "enemy_crystal.webp", "enemy_storm.webp",
                  *(world["background"] for world in WORLDS)):
     variable = "--art-" + art_file.rsplit(".", 1)[0].replace("_", "-")
@@ -771,11 +816,11 @@ def record_completed_adventure() -> None:
     health = max(0, min(100, int(S["hero_hp"])))
     # Difficulty rewards tackling harder math; remaining hearts and a quick clear
     # add bonuses. The speed bonus is one point per second under 30 minutes.
-    score = level * 1000 + health * 50 + max(0, 1800 - duration)
+    score = MATH_LEVELS[level].get("score_weight", level) * 1000 + health * 50 + max(0, 1800 - duration)
     entry = {
         "player": S.get("run_player") or S["player"],
         "level": level,
-        "difficulty": f"Level {level} · {MATH_LEVELS[level]['label']}",
+        "difficulty": MATH_LEVELS[level]["label"] if level >= 101 else f"Level {level} · {MATH_LEVELS[level]['label']}",
         "ending_health": health,
         "duration_seconds": duration,
         "time": format_duration(duration),
@@ -1066,7 +1111,7 @@ def render_leaderboard() -> None:
         st.dataframe(rows, use_container_width=True, hide_index=True, height=min(430, 48 + 36 * len(rows)))
     else:
         st.markdown("<div class='notice'>Your first completed adventure will appear here!</div>", unsafe_allow_html=True)
-    st.caption("Score = math level × 1,000 + ending hearts × 50 + speed bonus (1 point for each second under 30 minutes).")
+    st.caption("Score = math difficulty × 1,000 + ending hearts × 50 + speed bonus (1 point for each second under 30 minutes).")
     if st.button("🔁 Start a new adventure", key="new_adventure", use_container_width=True):
         start_adventure(S["player"], int(S["math_level"]))
         st.rerun()
@@ -1262,29 +1307,32 @@ def render_map() -> None:
         f"<div class='drg-chip'>🌟 {len(S['completed_worlds'])} / 5 worlds saved</div></div>",
         unsafe_allow_html=True,
     )
-    player_col, level_col = st.columns([1, 2.25], gap="medium", vertical_alignment="center")
-    with player_col:
-        selected_player = st.radio(
-            "Dragon Master", ["Kate", "Lola"],
-            index=0 if S.get("player") != "Lola" else 1,
-            key="dragon_player_bubbles", horizontal=True,
-            label_visibility="collapsed", disabled=started,
-        )
-    with level_col:
-        selected_level = st.select_slider(
-            "📚 Choose your starting math level",
-            options=list(MATH_LEVELS),
-            value=int(S.get("math_level", 1)),
-            key="dragon_level_picker",
-            format_func=lambda value: str(value),
-            disabled=started,
-        )
+    if not started and S["math_level"] < 101:
+        S["math_level"] = DEFAULT_MATH_LEVEL
+    cfg = MATH_LEVELS[int(S["math_level"])]
+    current_max = min((5, 10, 20), key=lambda value: abs(value - cfg["max"]))
+    current_op = {"add": "+", "subtract": "−", "mixed": "+/−"}[cfg["kind"]]
+    with st.container(key="compact_math_pickers"):
+        player_col, range_col, operation_col = st.columns([1, 1.5, 1.1], gap="small", vertical_alignment="center")
+        with player_col:
+            selected_player = st.radio(
+                "Dragon Master", ["Kate", "Lola"], index=0 if S["player"] == "Kate" else 1,
+                key="dragon_player_bubbles", horizontal=True, label_visibility="collapsed", disabled=started,
+            )
+        with range_col:
+            maximum = st.radio(
+                "Number range", [5, 10, 20], index=(5, 10, 20).index(current_max),
+                format_func=lambda value: f"0–{value}", horizontal=True,
+                key="math_range_bubbles", label_visibility="collapsed", disabled=started,
+            )
+        with operation_col:
+            operation = st.radio(
+                "Operation", ["+", "−", "+/−"], index=("+", "−", "+/−").index(current_op),
+                key="math_operation_bubbles", horizontal=True, label_visibility="collapsed", disabled=started,
+            )
     S["player"] = selected_player
-    S["math_level"] = int(selected_level)
-    st.markdown(
-        f"<div class='drg-select-note'>Level {selected_level}: {MATH_LEVELS[int(selected_level)]['label']} · {math_level_note(int(selected_level))}</div>",
-        unsafe_allow_html=True,
-    )
+    if not started:
+        S["math_level"] = MATH_COMBINATIONS[(maximum, operation)]
     with st.container(key="dragon_world_map"):
         st.markdown(f"<div class='drg-map-wrap'>{globe_map()}</div>", unsafe_allow_html=True)
         for index, world in enumerate(WORLDS):
@@ -1338,7 +1386,8 @@ def render_battle_scene() -> None:
     health = max(0, min(100, int(S["hero_hp"])))
     boss_health = max(0, int(S["enemy_hp"]))
     boss_ratio = max(0.0, min(100.0, boss_health / max(1, world["hp"]) * 100))
-    enemy_size = [32, 36, 40, 44, 48][index]
+    enemy_size = [28, 37, 46, 56, 66][index]
+    enemy_factor = [.55, .72, .90, 1.08, 1.28][index]
     enemy_width = f"{enemy_size}%"
     bolt_end_x = (22 - (97.5 - enemy_size)) / enemy_size * 100
     bolt_phase = (now - float(S.get("enemy_attack_start_at", now))) % ATTACK_INTERVAL_SECONDS
@@ -1367,7 +1416,7 @@ def render_battle_scene() -> None:
     if hero_down and hero_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
         game_over_overlay = f"<div class='battle-game-over'><div style='font-size:2.3rem'>💔 🐉</div><h2>Game Over</h2><p>Dragon Master {S['player']} ran out of hearts. Return home and try again!</p></div>"
     arena = (
-        f"<div class='dragon-arena world-{index}' style='--enemy-width:{enemy_width};--enemy-height:{enemy_height};--bolt-end-x:{bolt_end_x:.2f}%;--mouth-x:7%;--mouth-y:54%'>"
+        f"<div class='dragon-arena world-{index}' style='--enemy-width:{enemy_width};--enemy-factor:{enemy_factor};--enemy-height:{enemy_height};--bolt-end-x:{bolt_end_x:.2f}%;--mouth-x:7%;--mouth-y:54%'>"
         f"<div class='arena-sky-flare'></div><div class='arena-cloud-rail'></div>"
         f"<div class='arena-world-name'>{world['emoji']} {world['place']} · {world['subtitle']}</div>"
         f"{warning}{effect_html}{shield_html}<div class='arena-ground-swoosh'></div>"
@@ -1493,13 +1542,37 @@ def render_leaderboard() -> None:
         st.dataframe(rows, use_container_width=True, hide_index=True, height=min(430, 48 + 36 * len(rows)))
     else:
         st.markdown("<div class='notice'>Your first completed adventure will appear here!</div>", unsafe_allow_html=True)
-    st.caption("Score = math level × 1,000 + ending hearts × 50 + speed bonus (1 point for each second under 30 minutes).")
+    st.caption("Score = math difficulty × 1,000 + ending hearts × 50 + speed bonus (1 point for each second under 30 minutes).")
     if st.button("🔁 Fly a new adventure", key="new_adventure", type="primary", use_container_width=True):
         start_adventure(S["player"], int(S["math_level"]))
         st.rerun()
 
 
+def reset_scroll_on_navigation() -> None:
+    navigation = (S.get("screen"), int(S.get("active_world", 0)))
+    if S.get("_last_navigation") == navigation:
+        return
+    S["_last_navigation"] = navigation
+    # This zero-height script only touches this app's own scroll containers.
+    script = """<script>
+    function resetGameScroll() {
+      const doc = window.parent.document;
+      window.parent.scrollTo({top:0,left:0,behavior:'instant'});
+      doc.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], .main, .block-container').forEach(el => {el.scrollTop=0;});
+    }
+    resetGameScroll();
+    [80,220,450].forEach(ms=>setTimeout(resetGameScroll,ms));
+    </script>"""
+    script = script.replace("<script>", f"<script>/* {navigation!r} */")
+    with st.container(key="navigation_reset"):
+        if hasattr(st, "iframe"):
+            st.iframe(script, height=1, width=1)
+        else:
+            components.html(script, height=1, width=1)
+
+
 def render_app() -> None:
+    reset_scroll_on_navigation()
     if S.get("screen") == "spell_challenge" and S.get("challenge_item") not in GEAR:
         S["screen"] = "map"
     if int(S.get("active_world", 0)) not in range(len(WORLDS)):
