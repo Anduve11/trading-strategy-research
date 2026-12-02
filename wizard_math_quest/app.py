@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import base64
 import random
 import time
-from pathlib import Path
 import streamlit as st
 
 
@@ -362,20 +360,6 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
 """
 
 
-def inline_art(filename: str) -> str:
-    image_path = Path(__file__).resolve().parent / "static" / filename
-    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
-    return f"data:image/webp;base64,{encoded}"
-
-
-for art_file in (
-    "starwilds_map.webp", "arena.webp", "hero.webp", "maldred.webp",
-    "dragon_world_globe.webp", "world_meadow.webp", "world_forest.webp",
-    "world_crystal.webp", "world_storm.webp", "world_obsidian.webp",
-    "dragon_rider_kate.webp", "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
-):
-    CSS = CSS.replace(f"/app/static/{art_file}", inline_art(art_file))
-
 DRAGON_CSS = r"""
 .drg-intro {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.72rem 1rem;margin:.2rem 0 .45rem;border-radius:22px;color:#fff;background:linear-gradient(110deg,#302f6d,#6557be 62%,#31a8c4);box-shadow:0 8px 20px #40366d33}
 .drg-intro h1 {color:#fff!important;font-size:clamp(1.25rem,2.4vw,1.8rem);margin:0}
@@ -518,13 +502,6 @@ DRAGON_CSS = r"""
 @keyframes bolt-swoop-mobile {0%,9%{left:77%;top:45%;opacity:0;transform:scale(.5)}14%{opacity:1}75%{left:20%;top:66%;opacity:1;transform:scale(1.1)}100%{left:15%;top:70%;opacity:0;transform:scale(.5)}}
 """
 CSS = CSS.replace("</style>", DRAGON_CSS + "</style>")
-for art_file in (
-    "dragon_world_globe.webp", "world_meadow.webp", "world_forest.webp",
-    "world_crystal.webp", "world_storm.webp", "world_obsidian.webp",
-    "dragon_rider_kate.webp", "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
-):
-    CSS = CSS.replace(f"/app/static/{art_file}", inline_art(art_file))
-
 
 st.markdown(CSS, unsafe_allow_html=True)
 
