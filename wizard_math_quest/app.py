@@ -58,11 +58,11 @@ DEFEAT_ANIMATION_SECONDS = 2.4
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
+/* Use local rounded system fonts; avoid a third-party font request during startup. */
 :root { --ink:#302853; --purple:#6754b6; --soft:#f4f6ff; }
-.stApp { background:radial-gradient(ellipse at 90% 0%,#fff0c5 0,transparent 28%),linear-gradient(180deg,#fffaf0 0%,#f5f5ff 48%,#effaff 100%); color:var(--ink); font-family:'Nunito','Trebuchet MS',sans-serif; }
+.stApp { background:radial-gradient(ellipse at 90% 0%,#fff0c5 0,transparent 28%),linear-gradient(180deg,#fffaf0 0%,#f5f5ff 48%,#effaff 100%); color:var(--ink); font-family:ui-rounded,"Trebuchet MS",system-ui,-apple-system,BlinkMacSystemFont,sans-serif; }
 .block-container { max-width:1240px; padding-top:1.15rem; padding-bottom:3rem; }
-h1,h2,h3,p,label,[data-testid="stMarkdownContainer"] { font-family:'Nunito','Trebuchet MS',sans-serif; }
+h1,h2,h3,p,label,[data-testid="stMarkdownContainer"] { font-family:ui-rounded,"Trebuchet MS",system-ui,-apple-system,BlinkMacSystemFont,sans-serif; }
 h1,h2,h3 { color:var(--ink); letter-spacing:-.025em; }
 div.stButton > button { min-height:3rem; border-radius:16px; border:2px solid #dedbf0; color:#38315e; background:#fff; font-weight:900; box-shadow:0 4px 0 rgba(53,46,99,.09); transition:transform .14s ease,box-shadow .14s ease; }
 div.stButton > button:hover { transform:translateY(-2px); border-color:#a18be6; color:#2e255e; box-shadow:0 6px 0 rgba(53,46,99,.12); }
