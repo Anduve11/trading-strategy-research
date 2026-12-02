@@ -41,12 +41,12 @@ WORLDS = [
 
 
 GEAR = {
-    "fire_breath": {"label": "FIRE", "name": "Fire Breath", "emoji": "🔥", "questions": 2, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
-    "dragon_shield": {"label": "SHIELD", "name": "Dragon Shield", "emoji": "🛡️", "questions": 2, "damage": 0, "kind": "shield", "effect": "shield", "color": "#5acbe5", "description": "A sparkling shield blocks the next shadow spell."},
-    "ice_blast": {"label": "ICE", "name": "Ice Blast", "emoji": "❄️", "questions": 4, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
+    "fire_breath": {"label": "FIRE", "name": "Fire Breath", "emoji": "🔥", "questions": 5, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
+    "dragon_shield": {"label": "Health Boost", "name": "Health Boost", "emoji": "❤️", "questions": 5, "damage": 0, "heal": 25, "kind": "heal", "effect": "heal", "color": "#65db8c", "description": "Restore 25 hearts, up to 100."},
+    "ice_blast": {"label": "ICE", "name": "Ice Blast", "emoji": "❄️", "questions": 7, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
     "skyblade": {"label": "SWORD", "name": "Skyblade Sword", "emoji": "⚔️", "questions": 20, "damage": 150, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
-    "thunder_roar": {"label": "THUNDER", "name": "Thunder Roar", "emoji": "⚡", "questions": 6, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
-    "starfire": {"label": "STARFIRE", "name": "Starfire Spiral", "emoji": "🌠", "questions": 8, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
+    "thunder_roar": {"label": "THUNDER", "name": "Thunder Roar", "emoji": "⚡", "questions": 10, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
+    "starfire": {"label": "STARFIRE", "name": "Starfire Spiral", "emoji": "🌠", "questions": 15, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
 }
 
 TRAVEL_SECONDS = 2.8
@@ -587,7 +587,19 @@ GEAR_CSS = r"""
 .challenge-dragon-sprite.bad .enemy-image {aspect-ratio:3 / 2}
 @media(prefers-reduced-motion:reduce) {.st-key-dragon_store button,.st-key-ready_gear_tray button {animation:none!important;box-shadow:0 0 0 4px #ffd655!important}}
 """
-CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + GEAR_CSS + "</style>")
+HEALTH_CSS = r"""
+/* Stronger focus for the earned, actionable gear control. */
+.st-key-dragon_store .st-key-buy_dragon_shield button p,.st-key-dragon_store .st-key-buy_dragon_shield button p::first-line {font-size:.84rem!important}
+.st-key-battle_stage .st-key-ready_gear_tray [class*="st-key-equip_"] {flex:0 1 200px!important;width:200px!important;isolation:isolate}
+.st-key-ready_gear_tray button {min-height:110px!important;border:5px solid white!important;background:linear-gradient(145deg,#fff99d,#ffd12f)!important;animation:ready-beacon .8s ease-in-out infinite alternate!important}
+.st-key-ready_gear_tray button p {font-size:1.08rem!important;line-height:1.45!important;font-weight:1000!important}
+.st-key-ready_gear_tray [class*="st-key-equip_"]::before {content:'';position:absolute;inset:-14px;border:4px solid #ffce31;border-radius:30px;pointer-events:none;animation:ready-ring 1.2s ease-out infinite;z-index:-1}
+@keyframes ready-beacon {from{box-shadow:0 6px 0 #b57412,0 0 0 5px #ffdf56,0 0 28px 12px #ffcc29aa;filter:brightness(1)}to{box-shadow:0 6px 0 #b57412,0 0 0 9px #fff081,0 0 50px 22px #ffe962cc;filter:brightness(1.15)}}
+@keyframes ready-ring {from{opacity:1;transform:scale(.97)}to{opacity:0;transform:scale(1.18)}}
+.heal-pop {position:absolute;z-index:9;left:18%;bottom:45%;color:#bcffcb;font-size:2rem;font-weight:1000;text-shadow:0 2px 5px #145435;animation:damage-float 1.5s ease-out forwards;pointer-events:none}
+@media(prefers-reduced-motion:reduce) {.st-key-ready_gear_tray button,.st-key-ready_gear_tray [class*="st-key-equip_"]::before {animation:none!important;box-shadow:0 0 0 7px #ffda38,0 0 25px #ffda38!important}}
+"""
+CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + GEAR_CSS + HEALTH_CSS + "</style>")
 
 
 def init_state() -> None:
@@ -841,11 +853,13 @@ def use_gear(inventory_index: int) -> None:
     S["new_gear_highlight"] = None
     S["challenge_notice"] = ""
     S["last_item"] = spell_id
-    if spell["kind"] == "shield":
-        S["shield_blocks"] = int(S.get("shield_blocks", 0)) + 1
-        S["shield_flash_until"] = time.time() + 1.2
+    if spell["kind"] == "heal":
+        previous_health = int(S["hero_hp"])
+        S["hero_hp"] = min(100, previous_health + spell["heal"])
+        S["last_heal"] = S["hero_hp"] - previous_health
+        S["heal_flash_until"] = time.time() + 1.5
         S["last_damage"] = 0
-        S["challenge_notice"] = "🛡️ Dragon Shield is glowing around your dragon and will block the next shadow spell!"
+        S["challenge_notice"] = f"❤️ +{S['last_heal']} hearts!"
         S["screen"] = "battle"
         return
     S["last_damage"] = min(spell["damage"], S["enemy_hp"])
@@ -1339,6 +1353,8 @@ def render_battle_scene() -> None:
     effect_html = ""
     if effect_item and effect_item["kind"] == "attack":
         effect_html = f"<div class='gear-projectile'>{effect_item['emoji']}</div><div class='gear-impact'>{effect_item['emoji']}✨</div><div class='damage-pop'>−{S.get('last_damage', 0)}!</div>"
+    if now < float(S.get("heal_flash_until", 0.0)):
+        effect_html += f"<div class='heal-pop'>❤️ +{S.get('last_heal', 0)}</div>"
     shield_html = "<div class='shield-aura'></div>" if S.get("shield_blocks", 0) and now < float(S.get("shield_flash_until", 0.0)) else ""
     if S.get("shield_blocks", 0) and not shield_html:
         shield_html = "<div class='shield-aura' style='opacity:.42;animation:none'></div>"
@@ -1364,12 +1380,12 @@ def render_battle_scene() -> None:
                 for slot, inventory_index in enumerate(order):
                     gear_id = S["gear_inventory"][inventory_index]
                     item = GEAR[gear_id]
-                    label = f"{item['emoji']} {item['label']}\nTAP TO USE"
+                    label = f"{item['emoji']} {item['label']}\n👇 TAP TO USE!"
                     if st.button(label, key=f"equip_{inventory_index}", use_container_width=True):
                         use_gear(inventory_index)
                         S["last_attack_until"] = time.time() + 1.35
                         S["enemy_hurt_until"] = time.time() + .7 if item["kind"] == "attack" else 0.0
-                        S["hero_hurt_until"] = time.time() + .5 if item["kind"] == "shield" else 0.0
+                        S["hero_hurt_until"] = 0.0
                         st.rerun()
         if enemy_down and enemy_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
             button_text = "🏆 YOU WON!\nHall of Heroes →" if S.get("adventure_over") else "🏆 YOU WON!\nNext world →"
@@ -1388,7 +1404,7 @@ def render_gear_store() -> None:
         columns = st.columns(len(GEAR), gap="small")
         for col, (gear_id, item) in zip(columns, GEAR.items()):
             with col:
-                power = "" if item["kind"] == "shield" else f"\n{item['damage']} Damage"
+                power = "\n+25" if item["kind"] == "heal" else f"\n{item['damage']} Damage"
                 if st.button(f"{item['emoji']} {item['label']}{power}", key=f"buy_{gear_id}", use_container_width=True,
                              disabled=S["hero_hp"] <= 0 or S["enemy_hp"] <= 0):
                     begin_item_challenge(gear_id)
