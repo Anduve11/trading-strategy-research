@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import random
 import time
+from pathlib import Path
 import streamlit as st
 
 
@@ -503,8 +505,6 @@ DRAGON_CSS = r"""
 """
 CSS = CSS.replace("</style>", DRAGON_CSS + "</style>")
 
-st.markdown(CSS, unsafe_allow_html=True)
-
 
 def init_state() -> None:
     defaults = {
@@ -531,6 +531,34 @@ def init_state() -> None:
 
 init_state()
 S = st.session_state
+
+
+def inline_art(filename: str) -> str:
+    image_path = Path(__file__).resolve().parent / "static" / filename
+    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    return f"data:image/webp;base64,{encoded}"
+
+
+# Embed only artwork used on the current screen. This avoids sending the full
+# art library with every interaction and does not depend on static URL routing.
+player_art = f"dragon_rider_{str(S.get('player', 'Kate')).lower()}.webp"
+screen = S.get("screen", "map")
+world_index = max(0, min(len(WORLDS) - 1, int(S.get("active_world", 0))))
+if screen == "map":
+    screen_art = ("dragon_world_globe.webp",)
+elif screen == "travel":
+    screen_art = (player_art,)
+elif screen == "battle":
+    screen_art = (WORLDS[world_index]["background"], player_art, "dragon_rider_maldred.webp")
+elif screen == "spell_challenge":
+    screen_art = (player_art, "dragon_rider_maldred.webp")
+else:
+    screen_art = ()
+
+for art_file in screen_art:
+    CSS = CSS.replace(f"/app/static/{art_file}", inline_art(art_file))
+
+st.markdown(CSS, unsafe_allow_html=True)
 
 
 def make_choices(answer: int, max_answer: int) -> list[int]:
