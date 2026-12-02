@@ -524,7 +524,50 @@ button {touch-action:manipulation}
  .arena-cloud-rail,.dragon-rider.hero,.dragon-rider.enemy {animation:none!important}
 }
 """
-CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + "</style>")
+COMPACT_CSS = r"""
+/* Compact tablet layout: keep the next action inside the visible play area. */
+[data-testid="stHeader"] {display:none}
+.block-container {padding-top:.45rem!important;padding-bottom:.4rem!important}
+[data-testid="stVerticalBlock"] {gap:.45rem}
+.drg-intro {padding:.45rem .75rem;margin:0;min-height:0;border-radius:18px}
+.drg-intro h1 {font-size:1.35rem}
+.drg-select-note {padding:.3rem .65rem;margin:0;font-size:.85rem}
+.st-key-dragon_player_bubbles [role="radiogroup"] {gap:.5rem;flex-wrap:nowrap}
+.st-key-dragon_player_bubbles label {border:3px solid #dbd1ff;border-radius:999px;padding:.4rem .8rem;background:#fff;min-height:44px;cursor:pointer}
+.st-key-dragon_player_bubbles label:has(input:checked) {border-color:#8760d5;background:#f1e6ff;box-shadow:0 0 0 3px #d9c6ff;color:#4b287c}
+.st-key-dragon_player_bubbles label > div:first-child {display:none}
+.st-key-dragon_player_bubbles label p {font-weight:900;font-size:1rem}
+.drg-map-wrap,.st-key-dragon_world_map {height:calc(100vh - 220px)!important;height:calc(100svh - 220px)!important;min-height:260px!important;max-height:820px}
+.compact-battle-heading {padding:.25rem .6rem;border-radius:14px;background:#514287;color:#fff;font-weight:900;font-size:1rem}
+.st-key-dragon_store [data-testid="stHorizontalBlock"],.st-key-challenge_answers [data-testid="stHorizontalBlock"] {flex-wrap:nowrap!important;gap:.5rem}
+.st-key-dragon_store [data-testid="stColumn"],.st-key-challenge_answers [data-testid="stColumn"] {min-width:0!important;flex:1 1 0!important;width:0!important}
+.st-key-dragon_store [class*="st-key-buy_"] button {height:76px!important;min-height:76px!important;padding:.2rem!important;border:3px solid #ffd342!important;border-radius:16px!important;background:linear-gradient(145deg,#fffbd7,#ffe28c)!important;animation:action-glow 1.2s ease-in-out infinite alternate;transform:none!important}
+.st-key-dragon_store button p {font-size:.9rem!important;font-weight:1000!important;line-height:1.35!important;white-space:pre-line!important}
+.st-key-dragon_store button p::first-line {font-size:1.7rem!important}
+.st-key-dragon_store button:disabled {animation:none;opacity:.5}
+.dragon-arena {height:calc(100vh - 165px)!important;height:calc(100svh - 165px)!important;min-height:260px!important;max-height:920px}
+.st-key-battle_stage {margin:0!important}
+.st-key-battle_stage .st-key-dragon_victory_continue,.st-key-battle_stage .st-key-dragon_game_over_home {position:absolute!important;z-index:20;left:50%;top:45%;transform:translate(-50%,-50%);width:min(76%,440px)!important}
+.st-key-dragon_victory_continue button,.st-key-dragon_game_over_home button {min-height:130px!important;width:100%;background:linear-gradient(145deg,#fff79a,#ffbc39)!important;border:5px solid white!important;border-radius:26px!important;animation:action-glow 1s ease-in-out infinite alternate;color:#342457!important;white-space:pre-line}
+.st-key-dragon_victory_continue button p {font-size:1.6rem!important;line-height:1.5;font-weight:1000}
+.challenge-dragon-banner {height:clamp(105px,23svh,200px)!important;margin:0!important}
+.question-box {padding:.4rem!important;margin:0!important}
+.challenge-math {font-size:clamp(2rem,5svh,3rem)!important;line-height:1.15}
+.st-key-challenge_answers button {height:64px!important;min-height:56px!important;font-size:1.7rem!important;border:3px solid #b998eb!important;background:#fff6cf!important;animation:answer-glow 1.2s ease-in-out infinite alternate}
+.st-key-challenge_answers button p {font-size:1.65rem!important;font-weight:1000}
+.st-key-leave_challenge button {min-height:40px!important}
+.st-key-battle_stage [class*="st-key-equip_"] button {animation:action-glow 1s ease-in-out infinite alternate}
+@keyframes action-glow {from{box-shadow:0 3px 0 #ab7e2e,0 0 0 2px #ffe05488}to{box-shadow:0 4px 0 #ab7e2e,0 0 0 5px #ffdf55aa,0 0 20px 5px #ffe878aa;border-color:#fff!important}}
+@keyframes answer-glow {to{box-shadow:0 0 0 3px #c3a3eb77,0 0 12px #c9acec88}}
+@media(max-height:740px) {
+ .drg-map-wrap,.st-key-dragon_world_map {height:calc(100svh - 190px)!important}
+ .challenge-dragon-banner {height:110px!important}
+ .st-key-dragon_store [class*="st-key-buy_"] button {height:65px!important;min-height:65px!important}
+ .dragon-arena {height:calc(100svh - 150px)!important}
+}
+@media(prefers-reduced-motion:reduce) {button {animation:none!important;box-shadow:0 0 0 4px #ffd655!important}}
+"""
+CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + "</style>")
 
 
 def init_state() -> None:
@@ -1173,19 +1216,17 @@ def render_item_challenge() -> None:
 def render_map() -> None:
     started = bool(S.get("adventure_started_at"))
     st.markdown(
-        f"<div class='drg-intro'><div><h1>🐉 Dragon Masters: Journey Through the Starwilds</h1>"
-        f"<p>{'Choose your Dragon Master and starting math level, then tap a world to fly!' if not started else f'Tap glowing World {S['unlocked_world'] + 1} to fly into your next world!'}</p></div>"
+        f"<div class='drg-intro'><h1>🐉 Dragon Masters</h1>"
         f"<div class='drg-chip'>🌟 {len(S['completed_worlds'])} / 5 worlds saved</div></div>",
         unsafe_allow_html=True,
     )
     player_col, level_col = st.columns([1, 2.25], gap="medium", vertical_alignment="center")
     with player_col:
-        selected_player = st.selectbox(
-            "🐉 Choose your Dragon Master",
-            ["Kate", "Lola"],
+        selected_player = st.radio(
+            "Dragon Master", ["Kate", "Lola"],
             index=0 if S.get("player") != "Lola" else 1,
-            key="dragon_player_picker",
-            disabled=started,
+            key="dragon_player_bubbles", horizontal=True,
+            label_visibility="collapsed", disabled=started,
         )
     with level_col:
         selected_level = st.select_slider(
@@ -1202,11 +1243,6 @@ def render_map() -> None:
         f"<div class='drg-select-note'>Level {selected_level}: {MATH_LEVELS[int(selected_level)]['label']} · {math_level_note(int(selected_level))}</div>",
         unsafe_allow_html=True,
     )
-    if started:
-        st.caption(f"Dragon Master {S['run_player']} · Level {S['run_math_level']} · Your dragon's hearts carry between every world.")
-    else:
-        st.markdown("<div class='drg-help'>✨ Find the bright golden circle that says <b>TAP WORLD 1!</b> Pick one world at a time and follow the glowing trail.</div>", unsafe_allow_html=True)
-
     with st.container(key="dragon_world_map"):
         st.markdown(f"<div class='drg-map-wrap'>{globe_map()}</div>", unsafe_allow_html=True)
         for index, world in enumerate(WORLDS):
@@ -1216,8 +1252,6 @@ def render_map() -> None:
                 enter_world(index)
                 st.rerun()
 
-    if S.get("map_notice"):
-        st.markdown(f"<div class='store-alert'><strong>🎉 World cleared!</strong>{S['map_notice']}</div>", unsafe_allow_html=True)
     if S.get("adventure_over"):
         st.markdown("<div class='store-success'><div style='font-size:2.5rem'>🐉 🌟 🐉</div><strong>Maldred and Nightfang are defeated!</strong><br>The Starwilds are safe again!</div>", unsafe_allow_html=True)
         if st.button("🏆 See the Hall of Heroes", key="map_leaderboard", use_container_width=True):
@@ -1271,7 +1305,7 @@ def render_battle_scene() -> None:
     warning = ""
     attack_has_started = now >= float(S.get("enemy_attack_start_at", now + 1))
     if not enemy_down and not hero_down and not attack_has_started:
-        warning = f"<div class='arena-hurry'><b>🚨 QUICK, {S['player']}!</b><span>{world['boss']} is aiming a shadow bolt! Pick gear on the right and answer the math!</span></div>"
+        warning = f"<div class='arena-hurry'><b>🚨 QUICK, {S['player']}!</b><span>{world['boss']} is aiming a shadow bolt! Choose gear above!</span></div>"
     bolt = "<div class='shadow-bolt' aria-label='Shadow spell flying toward the hero dragon'></div>" if attack_has_started and not enemy_down and not hero_down else ""
     new_item_id = S.get("new_gear_highlight")
     new_item = GEAR.get(new_item_id) if new_item_id in S.get("gear_inventory", []) else None
@@ -1286,9 +1320,6 @@ def render_battle_scene() -> None:
         shield_html = "<div class='shield-aura' style='opacity:.42;animation:none'></div>"
     win_overlay = ""
     game_over_overlay = ""
-    if enemy_down and enemy_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
-        next_text = "Maldred and Nightfang are defeated — the Starwilds are safe!" if S.get("adventure_over") else f"World {index + 1} is cleared! Your dragon has kept its hearts."
-        win_overlay = f"<div class='battle-win'><div style='font-size:2.3rem'>🏆 🐉 ✨</div><h2>Winner!</h2><p>{next_text}</p></div>"
     if hero_down and hero_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
         game_over_overlay = f"<div class='battle-game-over'><div style='font-size:2.3rem'>💔 🐉</div><h2>Game Over</h2><p>Dragon Master {S['player']} ran out of hearts. Return home and try again!</p></div>"
     arena = (
@@ -1318,7 +1349,7 @@ def render_battle_scene() -> None:
                     S["hero_hurt_until"] = time.time() + .5 if item["kind"] == "shield" else 0.0
                     st.rerun()
         if enemy_down and enemy_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
-            button_text = "🏆 Go to the Hall of Heroes" if S.get("adventure_over") else "🌍 Keep going to the next world"
+            button_text = "🏆 YOU WON!\nHall of Heroes →" if S.get("adventure_over") else "🏆 YOU WON!\nNext world →"
             if st.button(button_text, key="dragon_victory_continue", use_container_width=True):
                 S["screen"] = "leaderboard" if S.get("adventure_over") else "map"
                 S["defeat_started_at"] = 0.0
@@ -1331,50 +1362,21 @@ def render_battle_scene() -> None:
 
 def render_gear_store() -> None:
     with st.container(key="dragon_store"):
-        st.markdown("<div class='store-panel'><div style='font-size:2rem'>🛍️</div><h2>Dragon Gear Shop</h2><p>Tap one whole card. Get the correct answers to power up your dragon gear.</p></div>", unsafe_allow_html=True)
-        if S.get("new_gear_highlight") in S.get("gear_inventory", []):
-            item = GEAR[S["new_gear_highlight"]]
-            st.markdown(f"<div class='store-success'>🎉 {item['name']} earned!<br>Tap its glowing button beside your dragon to use it! 👇</div>", unsafe_allow_html=True)
-        elif S.get("shield_blocks", 0):
-            st.markdown(f"<div class='store-alert'><strong>🛡️ Dragon Shield ready</strong>{S['shield_blocks']} shadow bolt block{'s' if S['shield_blocks'] != 1 else ''} waiting.</div>", unsafe_allow_html=True)
-        st.markdown("<div class='gear-card-caption'>Choose gear to charge:</div>", unsafe_allow_html=True)
-        for gear_id, item in GEAR.items():
-            st.markdown(f"<style>.st-key-buy_{gear_id} button{{border-left-color:{item['color']}!important}}</style>", unsafe_allow_html=True)
-            if item["kind"] == "shield":
-                power = "Blocks the next shadow bolt"
-            else:
-                power = f"{item['damage']} damage"
-            label = f"{item['emoji']} {item['name']}\n{item['description']}\n🧠 {item['questions']} correct answers · 💥 {power}\n👇 TAP THIS CARD TO GET IT"
-            if st.button(label, key=f"buy_{gear_id}", help=f"Get {item['name']} by answering {item['questions']} questions", use_container_width=True):
-                begin_item_challenge(gear_id)
-                st.rerun()
+        columns = st.columns(len(GEAR), gap="small")
+        for col, (gear_id, item) in zip(columns, GEAR.items()):
+            with col:
+                power = "Block hit" if item["kind"] == "shield" else f"{item['damage']} Damage"
+                if st.button(f"{item['emoji']}\n{power}", key=f"buy_{gear_id}", use_container_width=True,
+                             disabled=S["hero_hp"] <= 0 or S["enemy_hp"] <= 0):
+                    begin_item_challenge(gear_id)
+                    st.rerun()
 
 
 def render_battle() -> None:
     world = WORLDS[S["active_world"]]
-    enemy_down = S["enemy_hp"] <= 0 and bool(S.get("defeat_started_at"))
-    hero_down = S["hero_hp"] <= 0 and bool(S.get("hero_defeat_started_at"))
-    if enemy_down:
-        heading = f"🌟 {world['boss']} and {world['dragon']} are defeated!"
-        direction = "Watch them disappear, then fly on to the next world!"
-    elif hero_down:
-        heading = "Your dragon needs a rest!"
-        direction = "Your hearts ran out. Return home to start a fresh adventure."
-    else:
-        heading = f"{world['boss']} and {world['dragon']} are guarding {world['place']}!"
-        direction = "Charge gear in the shop, answer the math, then tap the glowing gear beside your dragon!"
-    st.markdown(f"<div class='dragon-battle-title'><div class='eyebrow'>🐉 DRAGON MASTER BATTLE · WORLD {S['active_world'] + 1}</div><h1>{heading}</h1><p>{direction}</p></div>", unsafe_allow_html=True)
-    with st.container(key="dragon_battle_layout"):
-        arena_col, store_col = st.columns([2.15, 1.15], gap="small", vertical_alignment="top")
-    with arena_col:
-        render_battle_scene()
-    with store_col:
-        if hero_down:
-            st.markdown("<div class='store-panel'><h2>💔 Game Over</h2><p>Your hearts stay with your dragon in every world. Start again when you are ready!</p></div>", unsafe_allow_html=True)
-        elif enemy_down:
-            st.markdown("<div class='store-panel'><h2>🏆 World won!</h2><p>Your dragon carried its remaining hearts to the next world.</p></div>", unsafe_allow_html=True)
-        else:
-            render_gear_store()
+    st.markdown(f"<div class='compact-battle-heading'>🐉 World {S['active_world'] + 1} · {world['place']}</div>", unsafe_allow_html=True)
+    render_gear_store()
+    render_battle_scene()
 
 
 @st.fragment(run_every="0.6s")
@@ -1400,25 +1402,20 @@ def render_item_challenge() -> None:
     world = WORLDS[S["active_world"]]
     player_class = "player-lola" if S["player"] == "Lola" else "player-kate"
     hp = max(0, min(100, int(S["hero_hp"])))
-    st.markdown(f"<div class='dragon-battle-title'><div class='eyebrow'>🐉 POWER UP YOUR GEAR · WORLD {S['active_world'] + 1}</div><h1>Quick, Dragon Master {S['player']}!</h1><p>Answer correctly to charge {item['name']}. Shadow bolts take 1 heart each time they hit.</p></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='compact-battle-heading'>{item['emoji']} Power up · {S['player']}</div>", unsafe_allow_html=True)
     st.markdown(
         f"<div class='challenge-dragon-banner {player_class}'>"
         f"<div class='challenge-dragon-sprite good'></div><div class='challenge-dragon-sprite bad'></div><div class='challenge-bolt'>🟣</div>"
         f"<div class='challenge-hp'>Dragon Master {S['player']} · {hp} hearts<div class='health-track'><span class='health-fill' style='width:{hp}%'></span></div></div></div>",
         unsafe_allow_html=True,
     )
-    st.markdown(f"<div class='challenge-card' style='border-top:7px solid {item['color']}'><div style='font-size:2rem'>{item['emoji']}</div><h2>{item['name']}</h2><p>{item['description']}</p><span class='pill'>🧠 {total} correct answers to earn</span><span class='pill'>{item['damage'] if item['damage'] else '1 block'} {'power' if item['damage'] else 'against the next hit'}</span></div>", unsafe_allow_html=True)
-    st.progress(question_index / total, text=f"{question_index} of {total} correct answers · each answer charges your gear")
+    st.progress(question_index / total, text=f"{question_index} / {total}")
     st.markdown(f"<div class='question-box'><div class='question-caption'>Dragon math · Question {question_index + 1} of {total}</div><div class='challenge-math'>{problem['expression']} = ?</div></div>", unsafe_allow_html=True)
     if S.get("challenge_feedback"):
         if S["challenge_feedback"].startswith("Yes"):
             st.success(S["challenge_feedback"])
         else:
             st.info(S["challenge_feedback"])
-    hint_col, _ = st.columns([1, 3])
-    with hint_col:
-        if st.button("💡 Counting hint", key=f"challenge_hint_{question_index}_{S['challenge_attempt']}"):
-            st.info(problem["hint"])
     with st.container(key="challenge_answers"):
         options = st.columns(3, gap="medium")
         for col, answer in zip(options, problem["choices"]):
@@ -1426,6 +1423,10 @@ def render_item_challenge() -> None:
                 if st.button(str(answer), key=f"challenge_answer_{question_index}_{S['challenge_attempt']}_{answer}", use_container_width=True):
                     answer_challenge(answer)
                     st.rerun()
+    hint_col, _ = st.columns([1, 3])
+    with hint_col:
+        if st.button("💡 Counting hint", key=f"challenge_hint_{question_index}_{S['challenge_attempt']}"):
+            st.info(problem["hint"])
     if st.button("← Back to the dragon battle", key="leave_challenge", use_container_width=True):
         S["screen"] = "battle"
         S["challenge_feedback"] = ""
