@@ -10,8 +10,8 @@ import streamlit as st
 
 
 st.set_page_config(
-    page_title="The Starwilds Wizard Quest",
-    page_icon="🏰",
+    page_title="The Starwilds Dragon Masters",
+    page_icon="🐉",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -31,25 +31,28 @@ MATH_LEVELS = {
 }
 
 
-CASTLES = [
-    {"place": "Sunpetal Meadow", "boss": "Pebblehex", "subtitle": "The Lantern Seed", "emoji": "🌻", "color": "#f5bd48", "hp": 50, "scene": "Golden flowers sway while Pebblehex guards the little lantern seed."},
-    {"place": "Whispering Woods", "boss": "Bramblewyn", "subtitle": "The Stolen Echo", "emoji": "🌲", "color": "#47a772", "hp": 100, "scene": "Fireflies guide the way through Bramblewyn's twisty forest spell."},
-    {"place": "Moonstone Caves", "boss": "Gloam", "subtitle": "The Shattered Moonstone", "emoji": "💎", "color": "#9a78dc", "hp": 150, "scene": "Glowing crystals light Gloam's purple cave and underground lake."},
-    {"place": "Stormglass Skybridge", "boss": "Vexa Stormwhirl", "subtitle": "The Wandering Wind", "emoji": "🌩️", "color": "#55a5df", "hp": 200, "scene": "Cloud castles float above Vexa's rainbow bridge and playful storms."},
-    {"place": "Obsidian Tower", "boss": "Maldred", "subtitle": "The Last Spell", "emoji": "🏰", "color": "#bf668d", "hp": 250, "scene": "Maldred waits in the tallest tower beneath a sky full of brave stars."},
+WORLDS = [
+    {"place": "Sunpetal Meadow", "boss": "Pebblehex", "dragon": "Emberwing", "subtitle": "The Lantern Meadow", "emoji": "🌼", "color": "#f5bd48", "hp": 50, "background": "world_meadow.webp", "element": "sun"},
+    {"place": "Whispering Woods", "boss": "Bramblewyn", "dragon": "Briarclaw", "subtitle": "The Emerald Canopy", "emoji": "🌿", "color": "#47a772", "hp": 100, "background": "world_forest.webp", "element": "leaf"},
+    {"place": "Moonstone Heights", "boss": "Gloam", "dragon": "Moonfang", "subtitle": "The Crystal City", "emoji": "💎", "color": "#9a78dc", "hp": 150, "background": "world_crystal.webp", "element": "ice"},
+    {"place": "Stormglass Skylands", "boss": "Vexa Stormwhirl", "dragon": "Thunderwing", "subtitle": "The Cloud Kingdom", "emoji": "🌩️", "color": "#55a5df", "hp": 200, "background": "world_storm.webp", "element": "storm"},
+    {"place": "Obsidian Realm", "boss": "Maldred", "dragon": "Nightfang", "subtitle": "Maldred's Dark Citadel", "emoji": "🌋", "color": "#bf668d", "hp": 250, "background": "world_obsidian.webp", "element": "shadow"},
 ]
 
 
-SPELLS = {
-    "spark": {"name": "Spark Bolt", "emoji": "✨", "questions": 5, "damage": 25, "color": "#ffc83d", "description": "A speedy golden bolt of bright wizard light."},
-    "moonbeam": {"name": "Moonbeam Arc", "emoji": "🌙", "questions": 10, "damage": 50, "color": "#67b6ee", "description": "A ribbon of moonlight that sweeps across the arena."},
-    "dragonflame": {"name": "Dragonflame", "emoji": "🔥", "questions": 15, "damage": 75, "color": "#ff805e", "description": "A friendly dragon's warm, roaring burst of magic."},
-    "starstorm": {"name": "Starstorm", "emoji": "🌠", "questions": 20, "damage": 100, "color": "#ad7ff2", "description": "A giant shower of sparkling stars for the toughest foes."},
+GEAR = {
+    "fire_breath": {"name": "Fire Breath", "emoji": "🔥", "questions": 5, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
+    "dragon_shield": {"name": "Dragon Shield", "emoji": "🛡️", "questions": 5, "damage": 0, "kind": "shield", "effect": "shield", "color": "#5acbe5", "description": "A sparkling shield blocks the next shadow spell."},
+    "ice_blast": {"name": "Ice Blast", "emoji": "❄️", "questions": 10, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
+    "skyblade": {"name": "Skyblade Sword", "emoji": "⚔️", "questions": 10, "damage": 50, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
+    "thunder_roar": {"name": "Thunder Roar", "emoji": "⚡", "questions": 15, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
+    "starfire": {"name": "Starfire Spiral", "emoji": "🌠", "questions": 20, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
 }
 
-ATTACK_INTRO_SECONDS = 3.6
-ATTACK_INTERVAL_SECONDS = 3.8
-ATTACK_HIT_OFFSET_SECONDS = 2.9
+TRAVEL_SECONDS = 2.8
+ATTACK_INTRO_SECONDS = 3.0
+ATTACK_INTERVAL_SECONDS = 4.4
+ATTACK_HIT_OFFSET_SECONDS = 3.45
 DEFEAT_ANIMATION_SECONDS = 2.4
 
 
@@ -79,8 +82,8 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
 .st-key-home_kate [data-testid="stBaseButton-primary"],.st-key-home_lola [data-testid="stBaseButton-primary"] { border-color:#6b53b7!important; color:#302853!important; background:linear-gradient(140deg,#fff3bd,#fff)!important; box-shadow:0 0 0 4px rgba(107,83,183,.14),0 5px 0 rgba(53,46,99,.1)!important; }
 .island-intro { color:#514d70; font-weight:800; margin:.35rem 0 .65rem; }
 /* The map artwork is static SVG; actual Streamlit buttons are transparent, positioned hit areas over each castle. */
-.st-key-island_map { position:relative; isolation:isolate; height:min(72vh,760px); min-height:540px; overflow:hidden; border:7px solid white; border-radius:32px; box-shadow:0 16px 32px rgba(35,93,143,.2); background:linear-gradient(180deg,#67d1f2,#239fc9); margin:.35rem 0 .8rem; }
-.st-key-island_map .map-art { position:absolute; inset:0; width:100%; height:min(72vh,760px)!important; z-index:0; }
+.st-key-globe_map { position:relative; isolation:isolate; height:min(72vh,760px); min-height:540px; overflow:hidden; border:7px solid white; border-radius:32px; box-shadow:0 16px 32px rgba(35,93,143,.2); background:linear-gradient(180deg,#67d1f2,#239fc9); margin:.35rem 0 .8rem; }
+.st-key-globe_map .map-art { position:absolute; inset:0; width:100%; height:min(72vh,760px)!important; z-index:0; }
 .map-art { color:#fff; }
 .island-sand,.island-land { position:absolute; left:-3%; right:-3%; bottom:-8%; height:80%; clip-path:polygon(0 40%,7% 28%,14% 34%,21% 18%,29% 26%,37% 8%,45% 22%,53% 20%,61% 31%,69% 12%,77% 23%,85% 13%,93% 31%,100% 20%,100% 100%,0 100%); }
 .island-sand { bottom:-11%; background:#e5c27b; z-index:0; }
@@ -119,17 +122,17 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
 @keyframes castle-glow { to { filter:drop-shadow(0 0 22px #fff394); transform:translate(-50%,-52%) scale(1.035); } }
 @keyframes start-number-pop { to { transform:translate(-50%,-50%) scale(1.17); } }
 @keyframes hint-bob { to { transform:translate(-50%,-5px); } }
-.st-key-island_map [class*="st-key-castle_hit_"] { position:absolute!important; z-index:3; width:14%; height:24%; min-width:54px; }
-.st-key-island_map .st-key-castle_hit_0 { left:5%; top:51%; }
-.st-key-island_map .st-key-castle_hit_1 { left:24%; top:26%; }
-.st-key-island_map .st-key-castle_hit_2 { left:43%; top:53%; }
-.st-key-island_map .st-key-castle_hit_3 { left:62%; top:25%; }
-.st-key-island_map .st-key-castle_hit_4 { left:81%; top:46%; }
-.st-key-island_map [class*="st-key-castle_hit_"] button { width:100%; height:100%; min-height:0; color:transparent!important; background:transparent!important; border:2px solid transparent!important; box-shadow:none!important; padding:0!important; font-size:0!important; }
-.st-key-island_map [class*="st-key-castle_hit_"] button:hover { background:rgba(255,240,120,.18)!important; border:3px solid rgba(255,255,255,.85)!important; box-shadow:0 0 24px 10px rgba(255,239,116,.55)!important; }
-.st-key-island_map [class*="st-key-castle_hit_"] button:disabled { opacity:0!important; }
-@media(max-width:900px) { .block-container { padding-left:.8rem!important; padding-right:.8rem!important; padding-top:.55rem!important; } .st-key-island_map { height:min(70vh,700px); min-height:500px; } .st-key-island_map .map-art {height:min(70vh,700px)!important;} .map-castle { transform:translate(-50%,-50%) scale(.9); } .map-heading {font-size:1.05rem} .st-key-island_map [class*="st-key-castle_hit_"] { min-width:44px; height:22%; } .map-cloud {font-size:2rem} .map-peak { transform:scale(.75)!important; } }
-@media(max-width:600px) { .st-key-island_map { min-height:470px;height:64vh; } .st-key-island_map .map-art {height:64vh!important;} .map-castle { transform:translate(-50%,-50%) scale(.74); } .castle-name {font-size:.9rem;padding:.35rem;} }
+.st-key-globe_map [class*="st-key-castle_hit_"] { position:absolute!important; z-index:3; width:14%; height:24%; min-width:54px; }
+.st-key-globe_map .st-key-castle_hit_0 { left:5%; top:51%; }
+.st-key-globe_map .st-key-castle_hit_1 { left:24%; top:26%; }
+.st-key-globe_map .st-key-castle_hit_2 { left:43%; top:53%; }
+.st-key-globe_map .st-key-castle_hit_3 { left:62%; top:25%; }
+.st-key-globe_map .st-key-castle_hit_4 { left:81%; top:46%; }
+.st-key-globe_map [class*="st-key-castle_hit_"] button { width:100%; height:100%; min-height:0; color:transparent!important; background:transparent!important; border:2px solid transparent!important; box-shadow:none!important; padding:0!important; font-size:0!important; }
+.st-key-globe_map [class*="st-key-castle_hit_"] button:hover { background:rgba(255,240,120,.18)!important; border:3px solid rgba(255,255,255,.85)!important; box-shadow:0 0 24px 10px rgba(255,239,116,.55)!important; }
+.st-key-globe_map [class*="st-key-castle_hit_"] button:disabled { opacity:0!important; }
+@media(max-width:900px) { .block-container { padding-left:.8rem!important; padding-right:.8rem!important; padding-top:.55rem!important; } .st-key-globe_map { height:min(70vh,700px); min-height:500px; } .st-key-globe_map .map-art {height:min(70vh,700px)!important;} .map-castle { transform:translate(-50%,-50%) scale(.9); } .map-heading {font-size:1.05rem} .st-key-globe_map [class*="st-key-castle_hit_"] { min-width:44px; height:22%; } .map-cloud {font-size:2rem} .map-peak { transform:scale(.75)!important; } }
+@media(max-width:600px) { .st-key-globe_map { min-height:470px;height:64vh; } .st-key-globe_map .map-art {height:64vh!important;} .map-castle { transform:translate(-50%,-50%) scale(.74); } .castle-name {font-size:.9rem;padding:.35rem;} }
 .battle-shell { border-radius:30px; border:2px solid white; background:linear-gradient(145deg,#fff,#f8f5ff); box-shadow:0 12px 28px rgba(49,42,95,.1); padding:1rem; }
 .battle-title { color:#51497a; font-size:1.05rem; font-weight:900; }
 .battle-arena { --sky1:#b9eeff; --sky2:#72d6e9; --ground:#89d27f; position:relative; overflow:hidden; min-height:500px; border-radius:28px; border:5px solid white; box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 12px 26px rgba(43,43,93,.15); background:radial-gradient(ellipse at 52% 48%,#fff8b655 0 15%,transparent 45%),linear-gradient(180deg,var(--sky1),var(--sky2) 60%,var(--ground) 60%,#5fb978); padding:1rem; }
@@ -193,9 +196,9 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
 @media(max-width:700px) { .battle-arena { min-height:330px; } .duel { left:2%; right:2%; } .character { width:42%; } .sprite { width:100%; } .challenge-math { font-size:2.2rem; } }
 
 /* Rich, original game artwork and large tablet-friendly play areas. */
-.st-key-island_map { --map-height:min(70vh,760px); height:var(--map-height)!important; min-height:var(--map-height)!important; }
-.st-key-island_map .map-art { inset:0; width:100%; height:var(--map-height)!important; min-height:var(--map-height)!important; background:url('/app/static/starwilds_map.webp') center/100% 100% no-repeat; }
-.st-key-island_map .map-art > :not(.map-castle) { display:none!important; }
+.st-key-globe_map { --map-height:min(70vh,760px); height:var(--map-height)!important; min-height:var(--map-height)!important; }
+.st-key-globe_map .map-art { inset:0; width:100%; height:var(--map-height)!important; min-height:var(--map-height)!important; background:url('/app/static/starwilds_map.webp') center/100% 100% no-repeat; }
+.st-key-globe_map .map-art > :not(.map-castle) { display:none!important; }
 .map-castle { width:14%; height:24%; transform:translate(-50%,-50%); z-index:4; color:#fff; pointer-events:none; }
 .map-castle-0 { left:15%; top:56%; }.map-castle-1 { left:22%; top:18%; }.map-castle-2 { left:50%; top:57%; }.map-castle-3 { left:73%; top:16%; }.map-castle-4 { left:83%; top:48%; }
 .castle-number { left:50%; top:50%; transform:translate(-50%,-50%); width:clamp(36px,4vw,50px); height:clamp(36px,4vw,50px); line-height:clamp(28px,3.3vw,42px); border:4px solid #fff; background:linear-gradient(145deg,#ffdc5e,#ff9f35); color:#382b67; box-shadow:0 4px 0 #59407b,0 0 0 4px #fff5; }
@@ -203,12 +206,12 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
 .map-castle.locked { opacity:.82; filter:grayscale(.55) saturate(.72); }
 .map-castle.open { opacity:1; filter:drop-shadow(0 0 15px #fff45f); animation:castle-glow 1.5s ease-in-out infinite alternate; }
 .map-castle.done .castle-number { background:linear-gradient(145deg,#8cf5a9,#42c978); }
-.st-key-island_map [class*="st-key-castle_hit_"] { position:absolute!important; z-index:6; width:clamp(84px,16%,165px)!important; height:clamp(120px,24%,170px)!important; min-width:0!important; transform:translate(-50%,-50%)!important; }
-.st-key-island_map .st-key-castle_hit_0 { left:15%; top:56%; }.st-key-island_map .st-key-castle_hit_1 { left:22%; top:18%; }.st-key-island_map .st-key-castle_hit_2 { left:50%; top:57%; }.st-key-island_map .st-key-castle_hit_3 { left:73%; top:16%; }.st-key-island_map .st-key-castle_hit_4 { left:83%; top:48%; }
-.st-key-island_map [class*="st-key-castle_hit_"] button { display:block!important; width:100%!important; height:100%!important; min-height:100%!important; padding:0!important; color:transparent!important; font-size:0!important; border:2px solid transparent!important; border-radius:24px!important; background:transparent!important; box-shadow:none!important; }
-.st-key-island_map [class*="st-key-castle_hit_"] [data-testid="stButton"],.st-key-island_map [class*="st-key-castle_hit_"] [data-testid="stButton"]>div,.st-key-island_map [class*="st-key-castle_hit_"] [data-testid="stTooltipIcon"],.st-key-island_map [class*="st-key-castle_hit_"] [data-testid="stTooltipHoverTarget"] { display:block!important; height:100%!important; min-height:100%!important; }
-.st-key-island_map [class*="st-key-castle_hit_"] button:hover { border:3px solid #fff!important; background:#ffe15b22!important; box-shadow:0 0 30px 12px #ffe15b99!important; }
-.st-key-island_map [class*="st-key-castle_hit_"] button:disabled { opacity:0!important; pointer-events:none!important; }
+.st-key-globe_map [class*="st-key-castle_hit_"] { position:absolute!important; z-index:6; width:clamp(84px,16%,165px)!important; height:clamp(120px,24%,170px)!important; min-width:0!important; transform:translate(-50%,-50%)!important; }
+.st-key-globe_map .st-key-castle_hit_0 { left:15%; top:56%; }.st-key-globe_map .st-key-castle_hit_1 { left:22%; top:18%; }.st-key-globe_map .st-key-castle_hit_2 { left:50%; top:57%; }.st-key-globe_map .st-key-castle_hit_3 { left:73%; top:16%; }.st-key-globe_map .st-key-castle_hit_4 { left:83%; top:48%; }
+.st-key-globe_map [class*="st-key-castle_hit_"] button { display:block!important; width:100%!important; height:100%!important; min-height:100%!important; padding:0!important; color:transparent!important; font-size:0!important; border:2px solid transparent!important; border-radius:24px!important; background:transparent!important; box-shadow:none!important; }
+.st-key-globe_map [class*="st-key-castle_hit_"] [data-testid="stButton"],.st-key-globe_map [class*="st-key-castle_hit_"] [data-testid="stButton"]>div,.st-key-globe_map [class*="st-key-castle_hit_"] [data-testid="stTooltipIcon"],.st-key-globe_map [class*="st-key-castle_hit_"] [data-testid="stTooltipHoverTarget"] { display:block!important; height:100%!important; min-height:100%!important; }
+.st-key-globe_map [class*="st-key-castle_hit_"] button:hover { border:3px solid #fff!important; background:#ffe15b22!important; box-shadow:0 0 30px 12px #ffe15b99!important; }
+.st-key-globe_map [class*="st-key-castle_hit_"] button:disabled { opacity:0!important; pointer-events:none!important; }
 .map-topbar { padding:.5rem .9rem; }
 .battle-heading { margin:.1rem 0 .65rem; padding:.8rem 1.1rem; border-radius:22px; color:#fff; background:linear-gradient(110deg,#30295e,#6348a7 65%,#9b68dc); box-shadow:0 8px 18px #39315a33; }
 .battle-heading .eyebrow { color:#ffe693; }
@@ -324,10 +327,10 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
 @keyframes pressure-pulse { 50% {background:#e147ea18;} }
 @media(max-width:900px) {
   .block-container { padding-left:.7rem!important; padding-right:.7rem!important; padding-top:.45rem!important; }
-  .st-key-island_map { --map-height:min(68vh,700px); }
-  .st-key-island_map .map-art { background-size:100% 100%; }
+  .st-key-globe_map { --map-height:min(68vh,700px); }
+  .st-key-globe_map .map-art { background-size:100% 100%; }
   .map-castle { width:16%; height:23%; }
-  .st-key-island_map [class*="st-key-castle_hit_"] { width:clamp(88px,17%,150px)!important; height:clamp(120px,23%,160px)!important; }
+  .st-key-globe_map [class*="st-key-castle_hit_"] { width:clamp(88px,17%,150px)!important; height:clamp(120px,23%,160px)!important; }
   .st-key-battle_arena { --arena-height:min(74vh,780px); min-height:500px!important; }
   .store-title { padding:.45rem .4rem; font-size:1rem; }
   .store-caption { font-size:.74rem; }
@@ -337,7 +340,7 @@ div.stButton > button:disabled { color:#aaa8b7; background:#e7e6eb; border-color
   .st-key-battle_arena [class*="st-key-battle_spell_"] button { min-height:80px!important; }
 }
 @media(max-width:600px) {
-  .st-key-island_map { --map-height:min(64vh,590px); }
+  .st-key-globe_map { --map-height:min(64vh,590px); }
   .map-topbar { align-items:flex-start; }
   .map-topbar p { font-size:.75rem; }
   .map-level { font-size:.75rem; white-space:nowrap; }
@@ -365,7 +368,161 @@ def inline_art(filename: str) -> str:
     return f"data:image/webp;base64,{encoded}"
 
 
-for art_file in ("starwilds_map.webp", "arena.webp", "hero.webp", "maldred.webp"):
+for art_file in (
+    "starwilds_map.webp", "arena.webp", "hero.webp", "maldred.webp",
+    "dragon_world_globe.webp", "world_meadow.webp", "world_forest.webp",
+    "world_crystal.webp", "world_storm.webp", "world_obsidian.webp",
+    "dragon_rider_kate.webp", "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
+):
+    CSS = CSS.replace(f"/app/static/{art_file}", inline_art(art_file))
+
+DRAGON_CSS = r"""
+.drg-intro {display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.72rem 1rem;margin:.2rem 0 .45rem;border-radius:22px;color:#fff;background:linear-gradient(110deg,#302f6d,#6557be 62%,#31a8c4);box-shadow:0 8px 20px #40366d33}
+.drg-intro h1 {color:#fff!important;font-size:clamp(1.25rem,2.4vw,1.8rem);margin:0}
+.drg-intro p {color:#f6f3ff;margin:.15rem 0 0;font-weight:800;font-size:.92rem}
+.drg-chip {padding:.42rem .75rem;border-radius:999px;background:#fff;color:#4d417f;font-weight:1000;white-space:nowrap}
+.drg-select-note {padding:.48rem .78rem;border-radius:15px;background:#fff5ce;border:2px solid #ffdc68;color:#473b70;font-weight:900;margin:-.3rem 0 .5rem}
+.drg-help {padding:.48rem .75rem;border-radius:15px;background:#e8faff;border:2px solid #a6e9f2;color:#375075;font-weight:900;text-align:center;margin:.15rem 0 .5rem}
+.drg-map-wrap {height:min(70vh,740px);min-height:480px;position:relative;overflow:hidden;border:7px solid #fff;border-radius:30px;box-shadow:0 17px 34px #2577a944;background:#65cdf0}
+.dragon-globe-art {position:absolute;inset:0;background-image:url('/app/static/dragon_world_globe.webp');background-size:cover;background-position:center;background-repeat:no-repeat}
+.dragon-globe-art:after {content:'';position:absolute;inset:0;background:linear-gradient(180deg,#14395712 5%,transparent 35%,#083b4b13 100%);pointer-events:none}
+.world-marker {position:absolute;z-index:2;width:clamp(105px,14vw,178px);min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transform:translate(-50%,-50%);text-align:center;filter:drop-shadow(0 5px 5px #18354266)}
+.world-marker-0 {left:16%;top:64%}.world-marker-1 {left:34%;top:36%}.world-marker-2 {left:53%;top:29%}.world-marker-3 {left:72%;top:49%}.world-marker-4 {left:84%;top:70%}
+.world-number {width:clamp(43px,5.2vw,62px);height:clamp(43px,5.2vw,62px);display:grid;place-items:center;border-radius:50%;border:4px solid #fff;background:linear-gradient(145deg,#fff,#fff3bb);color:#3c3678;font-weight:1000;font-size:1.55rem;box-shadow:0 0 0 4px #443a7066,0 5px 0 #483e7055}
+.world-name {margin-top:.36rem;padding:.24rem .48rem;border:2px solid #fff;border-radius:999px;background:#fffefaed;color:#273964;font-weight:1000;font-size:clamp(.64rem,.95vw,.84rem);line-height:1.1;white-space:nowrap}
+.world-marker.locked {filter:grayscale(.9) opacity(.76) drop-shadow(0 5px 5px #18354266)}
+.world-marker.done .world-number {background:linear-gradient(145deg,#baffce,#54ca83);color:#155b42}
+.world-marker.open .world-number {background:linear-gradient(145deg,#fff889,#ffb83e);box-shadow:0 0 0 5px #fff,0 0 0 10px #ffd13baa,0 0 32px 18px #ffdc4b;animation:world-pulse .75s ease-in-out infinite alternate}
+.world-marker.open .world-name {border-color:#fff382;background:#fff8cd;color:#392958}
+.world-start-hint {position:absolute;top:-31px;left:50%;transform:translateX(-50%);padding:.28rem .58rem;border:3px solid #fff;border-radius:999px;background:linear-gradient(130deg,#fff249,#ffad36);color:#33284f;font-weight:1000;font-size:clamp(.72rem,1.15vw,.94rem);white-space:nowrap;box-shadow:0 3px 0 #a56635,0 0 19px #fff46f;animation:hint-bob .7s ease-in-out infinite alternate}
+.st-key-dragon_world_map {position:relative;isolation:isolate;height:min(70vh,740px);min-height:480px;overflow:hidden;border-radius:30px;margin:.1rem 0 .7rem}
+.st-key-dragon_world_map [class*="st-key-world_hit_"] {position:absolute!important;z-index:5;width:clamp(100px,15vw,185px);height:clamp(100px,14vw,165px);min-height:0!important;transform:translate(-50%,-50%)}
+.st-key-world_hit_0 {left:16%!important;top:64%!important}.st-key-world_hit_1 {left:34%!important;top:36%!important}.st-key-world_hit_2 {left:53%!important;top:29%!important}.st-key-world_hit_3 {left:72%!important;top:49%!important}.st-key-world_hit_4 {left:84%!important;top:70%!important}
+.st-key-dragon_world_map [class*="st-key-world_hit_"] button {width:100%!important;height:100%!important;min-height:0!important;border:3px solid transparent!important;background:transparent!important;color:transparent!important;font-size:0!important;box-shadow:none!important;padding:0!important}
+.st-key-dragon_world_map [class*="st-key-world_hit_"] button:hover {background:#fff2a421!important;border-color:#fff8!important;box-shadow:0 0 25px 12px #fff68a66!important}
+.st-key-dragon_world_map [class*="st-key-world_hit_"] button:disabled {opacity:0!important}
+@keyframes world-pulse {to{transform:scale(1.14);box-shadow:0 0 0 6px #fff,0 0 0 12px #ffd13baa,0 0 42px 22px #ffdc4b}}
+.travel-screen {height:min(75vh,740px);min-height:500px;position:relative;overflow:hidden;border-radius:30px;border:6px solid white;box-shadow:0 18px 40px #3677a544;background:linear-gradient(180deg,#64c9f8,#c3f1ff 56%,#fff8dc);display:flex;align-items:center;justify-content:center}
+.travel-screen:before,.travel-screen:after {content:'☁️';position:absolute;font-size:clamp(5rem,13vw,12rem);filter:drop-shadow(0 8px 12px #4066a533);opacity:.9;animation:cloud-fly 2.7s ease-in-out infinite}
+.travel-screen:before {left:-5%;top:16%}.travel-screen:after {right:-5%;bottom:13%;animation-delay:-1.35s}
+.travel-cloud {position:absolute;inset:-20%;background:radial-gradient(ellipse at 10% 50%,#fff 0 8%,transparent 17%),radial-gradient(ellipse at 35% 18%,#fff 0 10%,transparent 20%),radial-gradient(ellipse at 72% 75%,#fff 0 11%,transparent 21%),radial-gradient(ellipse at 88% 35%,#fff 0 9%,transparent 19%);animation:cloud-wipe 2.7s ease-in-out infinite;opacity:.85}
+.travel-rider {position:absolute;z-index:2;left:50%;top:48%;width:min(48vw,520px);height:55%;transform:translate(-50%,-50%);background-image:var(--travel-rider);background-size:contain;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 12px 12px #27416355);animation:travel-bob 1.1s ease-in-out infinite alternate}
+.travel-copy {position:absolute;z-index:3;bottom:7%;padding:1rem 1.5rem;border-radius:22px;background:#fffefaed;border:3px solid #fff;box-shadow:0 8px 20px #3a4d7433;text-align:center;color:#332c67}
+.travel-copy h1 {margin:.1rem 0;font-size:clamp(1.5rem,4vw,2.5rem)}.travel-copy p {margin:.1rem;font-size:1.1rem;font-weight:900}
+@keyframes cloud-fly {0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(18vw) scale(1.08)}}
+@keyframes cloud-wipe {0%{transform:translateX(-8%) scale(1);opacity:.2}50%{transform:translateX(6%) scale(1.08);opacity:.9}100%{transform:translateX(17%) scale(1.18);opacity:.25}}
+@keyframes travel-bob {to{margin-top:-18px;filter:drop-shadow(0 18px 14px #27416344) brightness(1.08)}}
+.dragon-battle-title {margin:.2rem 0 .65rem;padding:.7rem 1rem;border-radius:22px;background:linear-gradient(110deg,#39316e,#7557bf 58%,#a183e2);color:white;box-shadow:0 9px 21px #413b7133}
+.dragon-battle-title h1 {color:#fff!important;font-size:clamp(1.25rem,2.5vw,1.9rem);margin:.08rem 0}.dragon-battle-title p {color:#f3eeff;font-weight:800;margin:.12rem 0}
+.dragon-arena {--scene-bg:none;--hero-art:none;--enemy-art:none;position:relative;isolation:isolate;overflow:hidden;min-height:570px;height:min(72vh,740px);border:6px solid white;border-radius:28px;box-shadow:0 15px 32px #29376844;background-image:linear-gradient(180deg,#10213a12,#1a21411c 63%,#19173344),var(--scene-bg);background-size:cover;background-position:center;}
+.dragon-arena.world-0 {--scene-bg:url('/app/static/world_meadow.webp')}.dragon-arena.world-1 {--scene-bg:url('/app/static/world_forest.webp')}.dragon-arena.world-2 {--scene-bg:url('/app/static/world_crystal.webp')}.dragon-arena.world-3 {--scene-bg:url('/app/static/world_storm.webp')}.dragon-arena.world-4 {--scene-bg:url('/app/static/world_obsidian.webp')}
+.dragon-arena:before {content:'';position:absolute;z-index:0;inset:0;background:linear-gradient(90deg,#15314a0c,#18214908 54%,#23173a12);pointer-events:none}
+.arena-sky-flare {position:absolute;z-index:1;left:42%;top:18%;width:18%;height:23%;border-radius:50%;background:radial-gradient(circle,#fff8b873,transparent 72%);filter:blur(5px);animation:flare-glow 3s ease-in-out infinite alternate}
+.arena-cloud-rail {position:absolute;inset:5% 0 auto;height:19%;z-index:1;opacity:.8;background:radial-gradient(ellipse at 12% 62%,#fff 0 8%,transparent 16%),radial-gradient(ellipse at 85% 30%,#fff 0 7%,transparent 15%);filter:drop-shadow(0 5px 8px #33476622);animation:cloud-drift 15s linear infinite alternate}
+.arena-world-name {position:absolute;z-index:5;top:2.2%;left:50%;transform:translateX(-50%);max-width:90%;padding:.4rem .85rem;border-radius:999px;border:2px solid #fff;background:#293057a8;color:white;font-weight:1000;font-size:clamp(.8rem,1.3vw,1rem);text-align:center;white-space:nowrap;box-shadow:0 3px 10px #19233b44}
+.dragon-rider {position:absolute;z-index:3;bottom:5%;background-repeat:no-repeat;background-position:center bottom;background-size:contain;filter:drop-shadow(0 11px 8px #17223866);transform-origin:center bottom}
+.dragon-rider.hero {left:4%;width:34%;height:55%;background-image:var(--hero-art);animation:hero-dragon-flight 4s ease-in-out infinite}
+.dragon-rider.enemy {right:2.5%;width:var(--enemy-width);height:var(--enemy-height);background-image:var(--enemy-art);animation:enemy-dragon-flight 3.5s ease-in-out infinite}
+.dragon-rider.hero.rider-kate {--hero-art:url('/app/static/dragon_rider_kate.webp')}.dragon-rider.hero.rider-lola {--hero-art:url('/app/static/dragon_rider_lola.webp')}.dragon-rider.enemy {--enemy-art:url('/app/static/dragon_rider_maldred.webp')}
+.dragon-rider.hero.hurt {animation:hero-hit .5s ease-in-out 1,hero-dragon-flight 4s ease-in-out infinite}
+.dragon-rider.enemy.hurt {animation:enemy-hit .65s ease-in-out 1,enemy-dragon-flight 3.5s ease-in-out infinite;filter:drop-shadow(0 10px 9px #20152b77) saturate(.7)}
+.dragon-rider.enemy.defeated {animation:dragon-fade-away 2.5s cubic-bezier(.2,.7,.2,1) forwards}
+.dragon-rider.hero.defeated {animation:dragon-fade-away 2.5s cubic-bezier(.2,.7,.2,1) forwards}
+.rider-health {position:absolute;left:50%;top:-9%;transform:translateX(-50%);width:min(100%,330px);padding:.34rem .48rem;border-radius:14px;border:2px solid #fff;background:#182347b8;color:white;text-align:center;font-size:clamp(.68rem,1.1vw,.9rem);font-weight:1000;text-shadow:0 2px 4px #10162a;box-shadow:0 4px 10px #17203955;white-space:nowrap}
+.rider-health .health-track {height:11px;margin-top:.22rem;border:2px solid #fff;background:#3b244e;border-radius:999px;overflow:hidden;box-shadow:0 2px 5px #15142b77}
+.rider-health .health-fill {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#63e48c,#f8d64e)}
+.enemy .rider-health .health-fill {background:linear-gradient(90deg,#ff687b,#ffce53)}
+.arena-hurry {position:absolute;z-index:8;right:2.5%;top:9%;width:min(40%,360px);padding:.65rem .8rem;border:3px solid white;border-radius:18px;background:linear-gradient(135deg,#ffdf59,#ff9c42);color:#3e2b50;font-weight:1000;text-align:center;box-shadow:0 5px 0 #98523f,0 0 25px #fff2a9;animation:warning-pop .4s ease-out,warning-bounce .8s ease-in-out infinite alternate}
+.arena-hurry b {display:block;font-size:1.04rem}.arena-hurry span {display:block;font-size:.83rem}
+.shadow-bolt {position:absolute;z-index:6;left:76%;top:45%;width:30px;height:30px;border-radius:50%;border:2px solid #fff0ff;background:radial-gradient(circle at 32% 25%,#fff 0 8%,#ffcaff 14%,#e24fff 44%,#8122c6 72%,#451268);box-shadow:0 0 14px #f0a4ff,0 0 35px #d454ff;animation:bolt-swoop 4.4s cubic-bezier(.38,.02,.54,.98) infinite}
+.shadow-bolt:after {content:'✨';position:absolute;font-size:1.15rem;left:-8px;top:-10px;filter:drop-shadow(0 0 8px #ffb5ff)}
+.gear-projectile {position:absolute;z-index:7;left:29%;top:54%;font-size:clamp(1.7rem,4vw,3rem);filter:drop-shadow(0 0 13px white);animation:gear-shot 1.15s ease-out forwards}
+.gear-impact {position:absolute;z-index:8;left:73%;top:50%;font-size:clamp(2rem,5vw,4rem);animation:impact-burst .8s ease-out forwards;filter:drop-shadow(0 0 16px #fff)}
+.damage-pop {position:absolute;z-index:8;left:70%;top:43%;color:#fff5a8;font-size:1.7rem;font-weight:1000;text-shadow:0 3px 5px #402252;animation:damage-float 1s ease-out forwards}
+.shield-aura {position:absolute;z-index:4;left:1%;bottom:9%;width:38%;height:53%;border-radius:50%;border:6px solid #baf7ff;box-shadow:inset 0 0 30px #a5f8ff,0 0 30px 12px #87f2ff;animation:shield-glow .9s ease-in-out 2}
+.battle-stage {position:relative}
+.new-gear-burst {position:absolute;z-index:9;left:50%;top:7%;transform:translateX(-50%);width:min(74%,600px);padding:.62rem .8rem;border:4px solid white;border-radius:18px;background:linear-gradient(130deg,#fff269,#ffb53c);color:#3a2e61;text-align:center;box-shadow:0 6px 0 #9b6141,0 0 32px 11px #ffe957aa;animation:new-gear-pop .5s cubic-bezier(.2,1.8,.3,1) 1}
+.new-gear-burst b {display:block;font-size:1.15rem}.new-gear-burst span {font-weight:900}
+.st-key-battle_stage {position:relative;}
+.st-key-battle_stage [class*="st-key-equip_"] {position:absolute!important;z-index:10;width:clamp(98px,16%,150px);min-height:0!important;}
+.st-key-battle_stage .st-key-equip_0 {left:30%!important;bottom:16%!important}.st-key-battle_stage .st-key-equip_1 {left:30%!important;bottom:34%!important}.st-key-battle_stage .st-key-equip_2 {left:46%!important;bottom:16%!important}.st-key-battle_stage .st-key-equip_3 {left:46%!important;bottom:34%!important}.st-key-battle_stage .st-key-equip_4 {left:30%!important;bottom:52%!important}.st-key-battle_stage .st-key-equip_5 {left:46%!important;bottom:52%!important}
+.st-key-battle_stage [class*="st-key-equip_"] button {min-height:75px!important;border:3px solid white!important;border-radius:18px!important;background:linear-gradient(145deg,#fff886,#ffc13f)!important;color:#332557!important;font-size:clamp(.68rem,.9vw,.82rem)!important;font-weight:1000!important;line-height:1.06!important;white-space:pre-line!important;box-shadow:0 0 0 4px #ffe265aa,0 0 23px 8px #ffe24c99!important;animation:new-spell-glow .9s ease-in-out infinite alternate}
+.st-key-battle_stage [class*="st-key-equip_"] button:hover {transform:translateY(-3px) scale(1.04)!important}
+.st-key-battle_stage [class*="st-key-equip_"] button p {white-space:pre-line!important}
+.battle-win,.battle-game-over {position:absolute;z-index:12;left:50%;top:42%;transform:translate(-50%,-50%);width:min(75%,600px);padding:1rem 1.2rem;border:4px solid white;border-radius:25px;background:linear-gradient(145deg,#fff9c7,#fff);box-shadow:0 12px 35px #231d4777;text-align:center;color:#332c64;animation:winner-pop .55s cubic-bezier(.2,1.6,.35,1)}
+.battle-win h2,.battle-game-over h2 {font-size:clamp(1.5rem,3.2vw,2.4rem);margin:.2rem}.battle-win p,.battle-game-over p {margin:.2rem;font-weight:900;font-size:1.03rem}
+.battle-game-over {background:linear-gradient(145deg,#ffddeb,#fff);border-color:#fff}
+.arena-ground-swoosh {position:absolute;z-index:1;left:-8%;right:-8%;bottom:-9%;height:26%;border-radius:50%;background:linear-gradient(180deg,#fff1 0%,#fff2 35%,#22234c2a 100%);pointer-events:none}
+.store-panel {padding:.7rem;border:3px solid white;border-radius:25px;background:linear-gradient(155deg,#fffdf4,#f4efff);box-shadow:0 9px 22px #453c7822}
+.store-panel h2 {font-size:1.25rem;margin:.1rem 0 .15rem}.store-panel p {font-size:.83rem;margin:.12rem 0 .5rem;color:#59537b;font-weight:800}
+.store-alert {padding:.58rem .62rem;margin:.35rem 0 .6rem;border:2px solid #ffd760;border-radius:17px;background:linear-gradient(135deg,#fff6c9,#fff);color:#44355f;text-align:center;font-size:.88rem;font-weight:1000;box-shadow:0 4px 0 #7a654522}
+.store-alert strong {display:block;font-size:1rem}.gear-card-caption {margin:.35rem 0 .15rem;font-weight:1000;color:#554b7f}
+.st-key-buy_fire_breath,.st-key-buy_dragon_shield,.st-key-buy_ice_blast,.st-key-buy_skyblade,.st-key-buy_thunder_roar,.st-key-buy_starfire {margin:.3rem 0 .48rem!important}
+.st-key-buy_fire_breath button,.st-key-buy_dragon_shield button,.st-key-buy_ice_blast button,.st-key-buy_skyblade button,.st-key-buy_thunder_roar button,.st-key-buy_starfire button {width:100%!important;min-height:90px!important;height:auto!important;display:block!important;padding:.55rem .58rem!important;border:2px solid white!important;border-left:8px solid var(--item-color,#fb9e3d)!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#fff4d0)!important;color:#332e5b!important;text-align:left!important;white-space:pre-line!important;font-size:.77rem!important;line-height:1.13!important;font-weight:900!important;box-shadow:0 4px 0 #51457129,0 0 0 1px #e8dfd0!important}
+.st-key-buy_fire_breath button:hover,.st-key-buy_dragon_shield button:hover,.st-key-buy_ice_blast button:hover,.st-key-buy_skyblade button:hover,.st-key-buy_thunder_roar button:hover,.st-key-buy_starfire button:hover {transform:translateY(-3px) scale(1.015)!important;border-color:#fff!important;box-shadow:0 6px 0 #51457129,0 0 0 4px #ffe064!important}
+.st-key-buy_fire_breath button p,.st-key-buy_dragon_shield button p,.st-key-buy_ice_blast button p,.st-key-buy_skyblade button p,.st-key-buy_thunder_roar button p,.st-key-buy_starfire button p {white-space:pre-line!important;line-height:1.14!important;margin:.05rem 0!important}
+.challenge-dragon-banner {position:relative;height:clamp(185px,32vh,300px);overflow:hidden;margin:.3rem 0 .6rem;border:4px solid white;border-radius:22px;box-shadow:0 9px 24px #2c2c5a33;background:linear-gradient(180deg,#74c9ee,#e6f8ff 62%,#76c67e 63%);}
+.challenge-dragon-sprite {position:absolute;bottom:-3%;width:37%;height:95%;background-size:contain;background-position:center bottom;background-repeat:no-repeat;filter:drop-shadow(0 4px 6px #18233b55)}
+.challenge-dragon-sprite.good {left:1%;background-image:var(--hero-art)}.challenge-dragon-sprite.bad {right:1%;background-image:var(--enemy-art)}
+.challenge-dragon-banner.player-kate {--hero-art:url('/app/static/dragon_rider_kate.webp');--enemy-art:url('/app/static/dragon_rider_maldred.webp')}.challenge-dragon-banner.player-lola {--hero-art:url('/app/static/dragon_rider_lola.webp');--enemy-art:url('/app/static/dragon_rider_maldred.webp')}
+.challenge-dragon-sprite.good.defeated {animation:dragon-fade-away 2.5s cubic-bezier(.2,.7,.2,1) forwards}
+.travel-screen.rider-kate {--travel-rider:url('/app/static/dragon_rider_kate.webp')}.travel-screen.rider-lola {--travel-rider:url('/app/static/dragon_rider_lola.webp')}
+.challenge-bolt {position:absolute;left:69%;top:35%;font-size:2rem;filter:drop-shadow(0 0 14px #e452ff);animation:bolt-swoop 3.5s linear infinite}
+.challenge-hp {position:absolute;z-index:4;left:3%;bottom:2%;width:41%;padding:.3rem .4rem;border-radius:13px;background:#182347bd;color:#fff;text-align:center;font-weight:1000;font-size:.78rem;text-shadow:0 1px 3px #111}
+.challenge-hp .health-track {height:10px;border:2px solid #fff;border-radius:999px;overflow:hidden}.challenge-hp .health-fill {display:block;height:100%;background:linear-gradient(90deg,#60dc85,#f5d54d)}
+.store-success {padding:.65rem;border:3px solid #ffe14c;border-radius:18px;background:linear-gradient(135deg,#fff9b9,#fff);text-align:center;color:#352855;font-weight:1000;box-shadow:0 0 22px #ffe35d}
+@keyframes flare-glow {to{opacity:.45;transform:scale(1.3)}}
+@keyframes cloud-drift {to{transform:translateX(5%)}}
+@keyframes hero-dragon-flight {0%,100%{transform:translate(0,0) rotate(-1deg)}27%{transform:translate(10px,-16px) rotate(1deg)}55%{transform:translate(30px,-4px) rotate(0)}78%{transform:translate(14px,-20px) rotate(-1deg)}}
+@keyframes enemy-dragon-flight {0%,100%{transform:translate(0,0) rotate(1deg)}25%{transform:translate(-13px,-18px) rotate(-1deg)}53%{transform:translate(-32px,-3px) rotate(0)}78%{transform:translate(-12px,-22px) rotate(1deg)}}
+@keyframes hero-hit {0%,100%{filter:brightness(1)}40%{filter:brightness(1.8) sepia(.55);transform:translateX(-12px)}}
+@keyframes enemy-hit {0%,100%{filter:brightness(1)}35%{filter:brightness(1.8) sepia(.65);transform:translateX(14px) rotate(3deg)}}
+@keyframes dragon-fade-away {0%{opacity:1;transform:scale(1) rotate(0);filter:brightness(1)}35%{opacity:1;transform:scale(.8) rotate(7deg);filter:brightness(1.65)}70%{opacity:.55;transform:scale(.36) rotate(-12deg);filter:brightness(2.2)}100%{opacity:0;transform:scale(0) rotate(22deg);filter:brightness(3)}}
+@keyframes bolt-swoop {0%,9%{left:77%;top:45%;opacity:0;transform:scale(.6)}14%{opacity:1}75%{left:24%;top:69%;opacity:1;transform:scale(1.25)}100%{left:20%;top:72%;opacity:0;transform:scale(.6)}}
+@keyframes gear-shot {0%{left:32%;top:51%;transform:scale(.6);opacity:0}15%{opacity:1}80%{left:72%;top:48%;transform:scale(1.25)}100%{left:78%;top:45%;transform:scale(.3);opacity:0}}
+@keyframes impact-burst {0%{opacity:0;transform:scale(.2) rotate(-20deg)}40%{opacity:1;transform:scale(1.4) rotate(10deg)}100%{opacity:0;transform:scale(2.1) rotate(30deg)}}
+@keyframes damage-float {to{opacity:0;transform:translateY(-45px) scale(1.3)}}
+@keyframes shield-glow {50%{opacity:.3;transform:scale(1.08)}}
+@keyframes new-gear-pop {from{opacity:0;transform:translateX(-50%) scale(.55)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes warning-bounce {to{transform:translateY(5px) rotate(.5deg)}}
+@media(max-width:900px) {
+ .block-container {padding-left:.55rem!important;padding-right:.55rem!important}
+ .drg-map-wrap,.st-key-dragon_world_map {height:min(69vh,680px);min-height:450px}
+ .world-marker {width:clamp(90px,16vw,145px)}.world-name {white-space:normal;max-width:145px}
+ .st-key-dragon_world_map [class*="st-key-world_hit_"] {width:clamp(84px,17vw,150px);height:clamp(82px,15vw,130px)}
+ .dragon-arena {height:min(67vh,670px);min-height:520px}
+ .store-panel {padding:.5rem}.store-panel h2 {font-size:1.02rem}.store-panel p {font-size:.74rem}
+ .st-key-buy_fire_breath button,.st-key-buy_dragon_shield button,.st-key-buy_ice_blast button,.st-key-buy_skyblade button,.st-key-buy_thunder_roar button,.st-key-buy_starfire button {min-height:85px!important;font-size:.7rem!important;padding:.42rem!important}
+ .arena-hurry {width:44%;font-size:.78rem;top:10%}.arena-hurry b{font-size:.88rem}.arena-hurry span{font-size:.72rem}
+ .st-key-battle_stage [class*="st-key-equip_"] {width:clamp(92px,17%,132px)}
+}
+@media(max-width:640px) {
+ .drg-intro {align-items:flex-start;padding:.55rem .65rem}.drg-intro p{font-size:.76rem}.drg-chip{font-size:.7rem}
+ .drg-map-wrap,.st-key-dragon_world_map {height:64vh;min-height:420px;border-radius:20px}
+ .world-marker {width:clamp(75px,19vw,118px)}.world-number {width:42px;height:42px;font-size:1.2rem}.world-name {font-size:.65rem;padding:.19rem .3rem;max-width:110px}
+ .world-marker-0 {left:17%;top:64%}.world-marker-1 {left:35%;top:36%}.world-marker-2 {left:53%;top:29%}.world-marker-3 {left:72%;top:49%}.world-marker-4 {left:83%;top:70%}
+ .st-key-world_hit_0 {left:17%!important;top:64%!important}.st-key-world_hit_1 {left:35%!important;top:36%!important}.st-key-world_hit_2 {left:53%!important;top:29%!important}.st-key-world_hit_3 {left:72%!important;top:49%!important}.st-key-world_hit_4 {left:83%!important;top:70%!important}
+ .st-key-dragon_world_map [class*="st-key-world_hit_"] {width:clamp(68px,20vw,106px);height:clamp(70px,18vw,100px)}
+ .dragon-arena {height:560px;min-height:560px;border-radius:20px}
+ .rider-health {font-size:.62rem;padding:.25rem;width:120%}.rider-health .health-track{height:8px}
+ .dragon-rider.hero {left:1%;width:43%;height:49%;bottom:6%}.dragon-rider.enemy {right:0%;bottom:6%;height:var(--enemy-height);width:var(--enemy-width)}
+ .arena-world-name {top:1.8%;font-size:.66rem;padding:.3rem .5rem}
+ .arena-hurry {top:9%;right:2%;width:53%;padding:.4rem;font-size:.67rem}.arena-hurry b{font-size:.72rem}.arena-hurry span{font-size:.65rem}
+ .shadow-bolt {width:23px;height:23px;animation-name:bolt-swoop-mobile}
+ .st-key-battle_stage [class*="st-key-equip_"] {width:90px!important}.st-key-battle_stage .st-key-equip_0,.st-key-battle_stage .st-key-equip_1,.st-key-battle_stage .st-key-equip_4 {left:32%!important}.st-key-battle_stage .st-key-equip_2,.st-key-battle_stage .st-key-equip_3,.st-key-battle_stage .st-key-equip_5 {left:51%!important}
+ .st-key-battle_stage [class*="st-key-equip_"] button {min-height:64px!important;font-size:.61rem!important;padding:.22rem!important}
+ .battle-win,.battle-game-over {width:90%;top:43%;padding:.7rem}
+ .travel-screen {height:70vh;min-height:460px}.travel-rider{width:68vw;height:48%}.travel-copy{bottom:5%;padding:.7rem}
+ .st-key-battle_stage {margin-bottom:.5rem}
+}
+@keyframes bolt-swoop-mobile {0%,9%{left:77%;top:45%;opacity:0;transform:scale(.5)}14%{opacity:1}75%{left:20%;top:66%;opacity:1;transform:scale(1.1)}100%{left:15%;top:70%;opacity:0;transform:scale(.5)}}
+"""
+CSS = CSS.replace("</style>", DRAGON_CSS + "</style>")
+for art_file in (
+    "dragon_world_globe.webp", "world_meadow.webp", "world_forest.webp",
+    "world_crystal.webp", "world_storm.webp", "world_obsidian.webp",
+    "dragon_rider_kate.webp", "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
+):
     CSS = CSS.replace(f"/app/static/{art_file}", inline_art(art_file))
 
 
@@ -375,14 +532,15 @@ st.markdown(CSS, unsafe_allow_html=True)
 def init_state() -> None:
     defaults = {
         "screen": "map", "player": "Kate", "math_level": 1,
-        "unlocked_castle": 0, "completed_castles": [], "active_castle": 0,
-        "enemy_hp": 0, "hero_hp": 100, "spell_inventory": [], "challenge_spell": None,
+        "unlocked_world": 0, "completed_worlds": [], "active_world": 0,
+        "enemy_hp": 0, "hero_hp": 100, "gear_inventory": [], "challenge_item": None,
         "challenge_questions": [], "challenge_index": 0, "challenge_attempt": 0,
         "challenge_started_at": 0.0, "challenge_elapsed": 0,
-        "enemy_attack_start_at": 0.0, "enemy_attack_hits": 0,
+        "enemy_attack_start_at": 0.0, "enemy_attack_hits": 0, "shield_blocks": 0,
+        "travel_started_at": 0.0,
         "defeat_started_at": 0.0, "hero_defeat_started_at": 0.0,
         "challenge_feedback": "", "challenge_notice": "", "map_notice": "",
-        "new_spell_highlight": None, "last_spell": None, "last_damage": 0,
+        "new_gear_highlight": None, "last_item": None, "last_damage": 0,
         "adventure_over": False,
         "adventure_started_at": 0.0, "adventure_finished_at": 0.0,
         "run_math_level": 0, "run_player": "", "run_duration_seconds": 0,
@@ -442,14 +600,15 @@ def math_level_note(level: int) -> str:
 def start_adventure(player: str, level: int) -> None:
     S.update({
         "screen": "map", "player": player, "math_level": level,
-        "unlocked_castle": 0, "completed_castles": [], "active_castle": 0,
-        "enemy_hp": 0, "hero_hp": 100, "spell_inventory": [], "challenge_spell": None,
+        "unlocked_world": 0, "completed_worlds": [], "active_world": 0,
+        "enemy_hp": 0, "hero_hp": 100, "gear_inventory": [], "challenge_item": None,
         "challenge_questions": [], "challenge_index": 0, "challenge_attempt": 0,
         "challenge_started_at": 0.0, "challenge_elapsed": 0,
-        "enemy_attack_start_at": 0.0, "enemy_attack_hits": 0,
+        "enemy_attack_start_at": 0.0, "enemy_attack_hits": 0, "shield_blocks": 0,
+        "travel_started_at": 0.0,
         "defeat_started_at": 0.0, "hero_defeat_started_at": 0.0,
         "challenge_feedback": "", "challenge_notice": "", "map_notice": "",
-        "new_spell_highlight": None, "last_spell": None, "last_damage": 0,
+        "new_gear_highlight": None, "last_item": None, "last_damage": 0,
         "adventure_over": False,
         "adventure_started_at": 0.0, "adventure_finished_at": 0.0,
         "run_math_level": int(level), "run_player": player,
@@ -457,23 +616,25 @@ def start_adventure(player: str, level: int) -> None:
     })
 
 
-def enter_castle(index: int) -> None:
+def enter_world(index: int) -> None:
     now = time.time()
     if not S.get("adventure_started_at"):
         S["adventure_started_at"] = now
         S["run_math_level"] = int(S["math_level"])
         S["run_player"] = S["player"]
-    S["active_castle"] = index
-    S["enemy_hp"] = CASTLES[index]["hp"]
-    S["enemy_attack_start_at"] = now + ATTACK_INTRO_SECONDS
+    S["active_world"] = index
+    S["enemy_hp"] = WORLDS[index]["hp"]
+    # Start the attack countdown after the cloud-flight landing sequence.
+    S["enemy_attack_start_at"] = 0.0
     S["enemy_attack_hits"] = 0
     S["defeat_started_at"] = 0.0
     S["hero_defeat_started_at"] = 0.0
-    S["last_spell"] = None
+    S["last_item"] = None
     S["last_damage"] = 0
-    S["new_spell_highlight"] = None
+    S["new_gear_highlight"] = None
     S["challenge_notice"] = ""
-    S["screen"] = "battle"
+    S["travel_started_at"] = now
+    S["screen"] = "travel"
 
 
 def format_duration(seconds: int) -> str:
@@ -520,12 +681,17 @@ def update_enemy_attacks() -> None:
         return
     if S["enemy_hp"] <= 0 or S.get("defeat_started_at") or S.get("hero_defeat_started_at"):
         return
-    elapsed = time.time() - S.get("enemy_attack_start_at", 0.0)
-    if elapsed < ATTACK_HIT_OFFSET_SECONDS:
+    elapsed = time.time() - S.get("enemy_attack_start_at", 0.0) - ATTACK_HIT_OFFSET_SECONDS
+    if elapsed < 0:
         return
-    hit_count = 1 + int((elapsed - ATTACK_HIT_OFFSET_SECONDS) // ATTACK_INTERVAL_SECONDS)
+    hit_count = 1 + int(elapsed // ATTACK_INTERVAL_SECONDS)
     missed_hits = hit_count - S.get("enemy_attack_hits", 0)
     if missed_hits > 0:
+        blocked_hits = min(missed_hits, int(S.get("shield_blocks", 0)))
+        if blocked_hits:
+            S["shield_blocks"] -= blocked_hits
+            S["shield_flash_until"] = time.time() + 1.0
+        missed_hits -= blocked_hits
         previous_hp = S["hero_hp"]
         S["hero_hp"] = max(0, previous_hp - missed_hits)
         S["enemy_attack_hits"] = hit_count
@@ -533,16 +699,16 @@ def update_enemy_attacks() -> None:
             S["hero_defeat_started_at"] = time.time()
 
 
-def begin_spell_challenge(spell_id: str) -> None:
-    spell = SPELLS[spell_id]
-    S["challenge_spell"] = spell_id
+def begin_item_challenge(item_id: str) -> None:
+    spell = GEAR[item_id]
+    S["challenge_item"] = item_id
     S["challenge_questions"] = [make_problem(S["math_level"]) for _ in range(spell["questions"])]
     S["challenge_index"] = 0
     S["challenge_attempt"] = 0
     S["challenge_started_at"] = time.time()
     S["challenge_elapsed"] = 0
     S["challenge_feedback"] = ""
-    S["last_spell"] = None
+    S["last_item"] = None
     S["last_damage"] = 0
     S["screen"] = "spell_challenge"
 
@@ -554,36 +720,43 @@ def answer_challenge(answer: int) -> None:
         S["challenge_attempt"] = 0
         S["challenge_feedback"] = "Yes! One more answer powers your spell!"
         if S["challenge_index"] >= len(S["challenge_questions"]):
-            spell_id = S["challenge_spell"]
-            S["spell_inventory"].append(spell_id)
-            S["new_spell_highlight"] = spell_id
-            S["challenge_notice"] = f"{SPELLS[spell_id]['emoji']} {SPELLS[spell_id]['name']} is ready! Tap the glowing spell beside your wizard to cast it."
+            spell_id = S["challenge_item"]
+            S["gear_inventory"].append(spell_id)
+            S["new_gear_highlight"] = spell_id
+            S["challenge_notice"] = f"{GEAR[spell_id]['emoji']} {GEAR[spell_id]['name']} is ready! Tap the glowing spell beside your wizard to cast it."
             S["screen"] = "battle"
     else:
         S["challenge_attempt"] += 1
         S["challenge_feedback"] = "Not that one yet. Try again, or tap for a counting hint!"
 
 
-def cast_spell(inventory_index: int) -> None:
-    if inventory_index >= len(S["spell_inventory"]):
+def use_gear(inventory_index: int) -> None:
+    if inventory_index >= len(S["gear_inventory"]):
         return
-    spell_id = S["spell_inventory"].pop(inventory_index)
-    spell = SPELLS[spell_id]
-    S["new_spell_highlight"] = None
+    spell_id = S["gear_inventory"].pop(inventory_index)
+    spell = GEAR[spell_id]
+    S["new_gear_highlight"] = None
     S["challenge_notice"] = ""
-    S["last_spell"] = spell_id
+    S["last_item"] = spell_id
+    if spell["kind"] == "shield":
+        S["shield_blocks"] = int(S.get("shield_blocks", 0)) + 1
+        S["shield_flash_until"] = time.time() + 1.2
+        S["last_damage"] = 0
+        S["challenge_notice"] = "🛡️ Dragon Shield is glowing around your dragon and will block the next shadow spell!"
+        S["screen"] = "battle"
+        return
     S["last_damage"] = min(spell["damage"], S["enemy_hp"])
     S["enemy_hp"] = max(0, S["enemy_hp"] - spell["damage"])
     if S["enemy_hp"] == 0:
-        index = S["active_castle"]
-        if index not in S["completed_castles"]:
-            S["completed_castles"].append(index)
-        if index < len(CASTLES) - 1:
-            S["unlocked_castle"] = index + 1
-            S["map_notice"] = f"🏆 {CASTLES[index]['boss']} is defeated! Castle {index + 2} is open on the island map!"
+        index = S["active_world"]
+        if index not in S["completed_worlds"]:
+            S["completed_worlds"].append(index)
+        if index < len(WORLDS) - 1:
+            S["unlocked_world"] = index + 1
+            S["map_notice"] = f"🏆 {WORLDS[index]['boss']} and {WORLDS[index]['dragon']} are defeated! World {index + 2} is ready on the globe! Your dragon keeps its hearts."
         else:
             S["adventure_over"] = True
-            S["map_notice"] = "🌟 Maldred is defeated! The Starwilds are sparkling again!"
+            S["map_notice"] = "🌟 Maldred and Nightfang are defeated! The Starwilds are sparkling again!"
             S["adventure_finished_at"] = time.time()
             record_completed_adventure()
         S["defeat_started_at"] = time.time()
@@ -629,26 +802,26 @@ def boss_svg(index: int, hurt: bool = False) -> str:
     {"<path d='M57 85 L65 102 M126 83 L118 100' stroke='#ffe3c2' stroke-width='5' opacity='.9'/>" if hurt else ""}</svg>"""
 
 
-def castle_marker(num: int, status: str, title: str) -> str:
+def world_marker(num: int, status: str, title: str) -> str:
     hint = ""
     if status == "open":
-        hint_text = "👇 TAP CASTLE 1!" if num == 1 else "👇 TAP TO ENTER!"
-        hint = f"<div class='castle-start-hint'>{hint_text}</div>"
-    return f"""<div class='map-castle map-castle-{num - 1} {status}'>
-      {hint}<div class='castle-number'>{num}</div><div class='castle-name'>{title}</div></div>"""
+        hint_text = "👇 TAP WORLD 1!" if num == 1 else "👇 TAP TO FLY!"
+        hint = f"<div class='world-start-hint'>{hint_text}</div>"
+    return f"""<div class='world-marker world-marker-{num - 1} {status}'>
+      {hint}<div class='world-number'>{num}</div><div class='world-name'>{title}</div></div>"""
 
 
-def island_map() -> str:
-    castles = []
-    for index, castle in enumerate(CASTLES):
-        if index in S["completed_castles"]:
+def globe_map() -> str:
+    markers = []
+    for index, world in enumerate(WORLDS):
+        if index in S["completed_worlds"]:
             status = "done"
-        elif index == S["unlocked_castle"]:
+        elif index == S["unlocked_world"]:
             status = "open"
         else:
             status = "locked"
-        castles.append(castle_marker(index + 1, status, castle["place"]))
-    return "<div class='map-art' aria-label='Illustrated map of the Starwilds'>" + "".join(castles) + "</div>"
+        markers.append(world_marker(index + 1, status, world["place"]))
+    return "<div class='dragon-globe-art' aria-label='Magical globe with five dragon worlds'>" + "".join(markers) + "</div>"
 
 
 def render_hero(title: str, subtitle: str, eyebrow: str = "The Starwilds") -> None:
@@ -691,8 +864,8 @@ def render_map() -> None:
         S["player"] = st.session_state["map_player_picker"]
     if "map_level" in st.session_state:
         S["math_level"] = int(st.session_state["map_level"])
-    subtitle = "Choose a wizard and math level, then tap the glowing number 1 on the castle to start!" if not locked else f"Tap glowing Castle {S['unlocked_castle'] + 1} to start your next battle!"
-    st.markdown(f"<div class='map-topbar'><div><h1>🧙‍♀️ Wizard {S['player']}'s Island</h1><p>{subtitle}</p></div><div class='map-level'>{CASTLES[S['unlocked_castle']]['emoji']} Castle {S['unlocked_castle'] + 1} is ready</div></div>", unsafe_allow_html=True)
+    subtitle = "Choose your wizard and level, then tap the glowing World 1 to begin!" if not locked else f"Tap glowing World {S['unlocked_world'] + 1} to fly into your next adventure!"
+    st.markdown(f"<div class='map-topbar'><div><h1>🐉 Wizard {S['player']}'s Dragon Worlds</h1><p>{subtitle}</p></div><div class='map-level'>{WORLDS[S['unlocked_world']]['emoji']} World {S['unlocked_world'] + 1} is ready</div></div>", unsafe_allow_html=True)
     player_col, level_col, progress_col = st.columns([1.05, 2, 1.05], vertical_alignment="center", gap="small")
     with player_col:
         selected_player = st.selectbox(
@@ -715,20 +888,20 @@ def render_map() -> None:
         S["math_level"] = int(updated_level)
         st.caption(f"Level {updated_level} · {math_level_note(int(updated_level))}")
     with progress_col:
-        st.markdown(f"<span class='pill'>🏰 {len(S['completed_castles'])} / 5 cleared</span>", unsafe_allow_html=True)
+        st.markdown(f"<span class='pill'>🌍 {len(S['completed_worlds'])} / 5 worlds saved</span>", unsafe_allow_html=True)
     if locked:
-        st.caption(f"Wizard {S['run_player']} · Math Level {S['run_math_level']} · Hearts carry between castles")
-    with st.container(key="island_map"):
-        st.markdown(island_map(), unsafe_allow_html=True)
-        for index, castle in enumerate(CASTLES):
-            available = index == S["unlocked_castle"] and index not in S["completed_castles"]
-            if st.button(f"Castle {index + 1}: {castle['place']}", key=f"castle_hit_{index}", disabled=not available, help=f"Castle {index + 1}: {castle['place']} — {castle['boss']}"):
-                enter_castle(index)
+        st.caption(f"Dragon Master {S['run_player']} · Math Level {S['run_math_level']} · Dragon hearts carry between worlds")
+    with st.container(key="dragon_world_map"):
+        st.markdown(globe_map(), unsafe_allow_html=True)
+        for index, world in enumerate(WORLDS):
+            available = index == S["unlocked_world"] and index not in S["completed_worlds"]
+            if st.button(f"World {index + 1}: {world['place']}", key=f"world_hit_{index}", disabled=not available, help=f"World {index + 1}: {world['place']} — {world['boss']} and {world['dragon']}"):
+                enter_world(index)
                 st.rerun()
     if S.get("map_notice"):
         st.markdown(f"<div class='notice'>{S['map_notice']}</div>", unsafe_allow_html=True)
     if S["adventure_over"]:
-        st.markdown("<div class='challenge-finish'><div style='font-size:3rem'>🌟 🧙‍♀️ 🏰 🌟</div><h2>Maldred is defeated!</h2><p>The Starwilds sparkle again thanks to your math magic.</p></div>", unsafe_allow_html=True)
+        st.markdown("<div class='challenge-finish'><div style='font-size:3rem'>🐉 ✨ 🌍 ✨ 🐉</div><h2>Maldred is defeated!</h2><p>The Starwilds sparkle again thanks to your dragon magic.</p></div>", unsafe_allow_html=True)
         if st.button("📊 View the leaderboard", key="map_leaderboard", use_container_width=True):
             S["screen"] = "leaderboard"
             st.rerun()
@@ -783,8 +956,8 @@ def render_battle_scene() -> None:
     if S["screen"] != "battle":
         return
     update_enemy_attacks()
-    index = S["active_castle"]
-    castle = CASTLES[index]
+    index = S["active_world"]
+    castle = WORLDS[index]
     now = time.time()
     defeated = S["enemy_hp"] <= 0 and bool(S.get("defeat_started_at"))
     defeat_elapsed = now - S["defeat_started_at"] if defeated else 0
@@ -792,10 +965,10 @@ def render_battle_scene() -> None:
     hero_defeat_elapsed = now - S["hero_defeat_started_at"] if hero_defeated else 0
     enemy_ratio = max(0, S["enemy_hp"]) / castle["hp"]
     hurt = S["enemy_hp"] < castle["hp"]
-    effect = SPELLS.get(S.get("last_spell") or "")
+    effect = GEAR.get(S.get("last_item") or "")
     effect_html = f"<div class='spell-projectile'>{effect['emoji']}</div><div class='spell-impact'>{effect['emoji']}</div><div class='boss-hurt'>−{S.get('last_damage', 0)}!</div>" if effect and hurt else ""
-    highlighted_id = S.get("new_spell_highlight")
-    highlighted_spell = SPELLS.get(highlighted_id) if highlighted_id in S["spell_inventory"] else None
+    highlighted_id = S.get("new_gear_highlight")
+    highlighted_spell = GEAR.get(highlighted_id) if highlighted_id in S["gear_inventory"] else None
     new_spell_html = (
         f"<div class='battle-new-spell-banner'><strong>✨ NEW SPELL: {highlighted_spell['name']}! ✨</strong>"
         f"<span>Tap the glowing card beside your wizard to cast it! 👇</span></div>"
@@ -810,7 +983,7 @@ def render_battle_scene() -> None:
     if hero_defeated and hero_defeat_elapsed >= DEFEAT_ANIMATION_SECONDS:
         gameover_html = f"<div class='battle-gameover'><div style='font-size:2.4rem'>💔 ✨ 🏰</div><h2>Game Over</h2><p>Wizard {S['player']} ran out of hearts. Return home and try the adventure again!</p></div>"
     elif defeated and defeat_elapsed >= DEFEAT_ANIMATION_SECONDS:
-        next_text = "Maldred is defeated and the Starwilds are safe!" if S["adventure_over"] else f"Castle {S['unlocked_castle'] + 1} is open. Keep your math magic going!"
+        next_text = "Maldred is defeated and the Starwilds are safe!" if S["adventure_over"] else f"Castle {S['unlocked_world'] + 1} is open. Keep your math magic going!"
         winner_html = f"<div class='battle-winner'><div style='font-size:2.4rem'>🏆 ✨ 🎉</div><h2>Winner!</h2><p>{next_text}</p></div>"
     arena_markup = (
         f"<div class='battle-arena'>"
@@ -825,9 +998,9 @@ def render_battle_scene() -> None:
     with st.container(key="battle_arena"):
         st.markdown(arena_markup, unsafe_allow_html=True)
         if not defeated and not hero_defeated:
-            for inventory_index, spell_id in enumerate(S["spell_inventory"]):
-                spell = SPELLS[spell_id]
-                is_new = spell_id == S.get("new_spell_highlight")
+            for inventory_index, spell_id in enumerate(S["gear_inventory"]):
+                spell = GEAR[spell_id]
+                is_new = spell_id == S.get("new_gear_highlight")
                 position_x = 26 + (inventory_index // 4) * 12
                 position_y = 76 - (inventory_index % 4) * 11
                 if is_new:
@@ -835,7 +1008,7 @@ def render_battle_scene() -> None:
                 st.markdown(f"<style>.st-key-battle_arena .st-key-battle_spell_{inventory_index}{{left:{position_x}%;top:{position_y}%}}</style>", unsafe_allow_html=True)
                 label = f"🌟 NEW! TAP TO CAST\n{spell['emoji']} {spell['name']}\n{spell['damage']} damage" if is_new else f"{spell['emoji']}\n{spell['name']}\n{spell['damage']} dmg"
                 if st.button(label, key=f"battle_spell_{inventory_index}", help=f"Cast {spell['name']} for {spell['damage']} damage", use_container_width=True):
-                    cast_spell(inventory_index)
+                    use_gear(inventory_index)
                     st.rerun()
         elif defeat_elapsed >= DEFEAT_ANIMATION_SECONDS:
             button_label = "🏝️ Keep going to the island" if not S["adventure_over"] else "📊 See the leaderboard"
@@ -849,10 +1022,10 @@ def render_battle_scene() -> None:
                 st.rerun()
 
 
-def render_spell_choices() -> None:
+def render_gear_store() -> None:
     st.markdown("<div class='store-title'>🛍️ SPELL STORE</div>", unsafe_allow_html=True)
     st.markdown("<div class='store-caption'>Tap one whole spell card. Answer its math questions to get it!</div>", unsafe_allow_html=True)
-    for spell_id, spell in SPELLS.items():
+    for spell_id, spell in GEAR.items():
         st.markdown(
             f"""<style>
             .st-key-get_spell_{spell_id} {{ margin:.45rem 0 .7rem!important; }}
@@ -881,17 +1054,17 @@ def render_spell_choices() -> None:
             "**👇 TAP TO GET THIS SPELL**"
         )
         if st.button(label, key=f"get_spell_{spell_id}", use_container_width=True):
-            begin_spell_challenge(spell_id)
+            begin_item_challenge(spell_id)
             st.rerun()
 
 
 def render_battle() -> None:
-    castle = CASTLES[S["active_castle"]]
+    castle = WORLDS[S["active_world"]]
     is_defeated = S["enemy_hp"] <= 0 and bool(S.get("defeat_started_at"))
     hero_defeated = S["hero_hp"] <= 0 and bool(S.get("hero_defeat_started_at"))
     title = f"{castle['boss']} is guarding {castle['subtitle']}!" if not is_defeated else f"{castle['boss']} has been defeated!"
     subtitle = "Tap a spell card in the Store to get it, then tap your glowing spell beside the wizard to cast!" if not is_defeated else "Watch the shadow wizard vanish, then head back to the island!"
-    st.markdown(f"<div class='battle-heading'><div class='eyebrow'>WIZARD DUEL · CASTLE {S['active_castle'] + 1}</div><h1>{title}</h1><p>{subtitle}</p></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='battle-heading'><div class='eyebrow'>WIZARD DUEL · CASTLE {S['active_world'] + 1}</div><h1>{title}</h1><p>{subtitle}</p></div>", unsafe_allow_html=True)
     left, right = st.columns([.72, 2.85], gap="medium")
     with left:
         if hero_defeated:
@@ -899,20 +1072,20 @@ def render_battle() -> None:
         elif is_defeated:
             st.markdown("<div class='store-title'>🏆 VICTORY!</div><div class='notice'>Great spell-casting! Your next castle is waiting on the island.</div>", unsafe_allow_html=True)
         else:
-            highlighted_id = S.get("new_spell_highlight")
-            if highlighted_id in S["spell_inventory"]:
-                spell = SPELLS[highlighted_id]
+            highlighted_id = S.get("new_gear_highlight")
+            if highlighted_id in S["gear_inventory"]:
+                spell = GEAR[highlighted_id]
                 st.markdown(
                     f"<div class='new-spell-note'>✨ NEW SPELL! ✨<br>{spell['emoji']} {spell['name']}<br>Tap its glowing card beside your wizard to cast! 👇</div>",
                     unsafe_allow_html=True,
                 )
-            render_spell_choices()
+            render_gear_store()
     with right:
         render_battle_scene()
 
 
 @st.fragment(run_every="1s")
-def render_spell_challenge() -> None:
+def render_item_challenge() -> None:
     if S["screen"] != "spell_challenge":
         return
     update_enemy_attacks()
@@ -928,14 +1101,14 @@ def render_spell_challenge() -> None:
                 start_adventure(S["player"], int(S["math_level"]))
                 st.rerun()
         return
-    spell_id = S["challenge_spell"]
-    spell = SPELLS[spell_id]
+    spell_id = S["challenge_item"]
+    spell = GEAR[spell_id]
     total = spell["questions"]
     index = S["challenge_index"]
     problem = S["challenge_questions"][index]
     st.markdown(f"<div class='challenge-heading'><div class='eyebrow'>THE WIZARD IS ATTACKING!</div><h1>Power up {spell['name']}!</h1><p>Answer quickly! Each shadow bolt hit takes 1 heart.</p></div>", unsafe_allow_html=True)
     hp = max(0, S["hero_hp"])
-    st.markdown(f"<div class='pressure-banner'><div class='pressure-label'>🟣 {CASTLES[S['active_castle']]['boss']} is casting a shadow bolt!</div><div class='attack-flash'></div><div class='pressure-hero'></div><div class='pressure-bolt'>🟣</div><div class='pressure-boss'></div><div class='pressure-health'>Wizard {S['player']} · {hp} HP<div class='health-track'><span class='health-fill' style='width:{hp}%'></span></div></div></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='pressure-banner'><div class='pressure-label'>🟣 {WORLDS[S['active_world']]['boss']} is casting a shadow bolt!</div><div class='attack-flash'></div><div class='pressure-hero'></div><div class='pressure-bolt'>🟣</div><div class='pressure-boss'></div><div class='pressure-health'>Wizard {S['player']} · {hp} HP<div class='health-track'><span class='health-fill' style='width:{hp}%'></span></div></div></div>", unsafe_allow_html=True)
     st.markdown(f"<div class='challenge-card' style='border-top:7px solid {spell['color']}'><div style='font-size:2.4rem'>{spell['emoji']}</div><h2>{spell['name']}</h2><p>{spell['description']}</p><span class='pill'>{spell['questions']} correct answers</span><span class='pill'>{spell['damage']} damage</span></div>", unsafe_allow_html=True)
     st.progress(index / total, text=f"{index} of {total} correct answers")
     st.markdown(f"<div class='question-box'><div class='question-caption'>Spell question {index + 1} of {total}</div><div class='challenge-math'>{problem['expression']} = ?</div></div>", unsafe_allow_html=True)
@@ -961,17 +1134,307 @@ def render_spell_challenge() -> None:
         st.rerun()
 
 
+def render_map() -> None:
+    started = bool(S.get("adventure_started_at"))
+    st.markdown(
+        f"<div class='drg-intro'><div><h1>🐉 Dragon Masters: Journey Through the Starwilds</h1>"
+        f"<p>{'Choose your Dragon Master and starting math level, then tap a world to fly!' if not started else f'Tap glowing World {S['unlocked_world'] + 1} to fly into your next world!'}</p></div>"
+        f"<div class='drg-chip'>🌟 {len(S['completed_worlds'])} / 5 worlds saved</div></div>",
+        unsafe_allow_html=True,
+    )
+    player_col, level_col = st.columns([1, 2.25], gap="medium", vertical_alignment="center")
+    with player_col:
+        selected_player = st.selectbox(
+            "🐉 Choose your Dragon Master",
+            ["Kate", "Lola"],
+            index=0 if S.get("player") != "Lola" else 1,
+            key="dragon_player_picker",
+            disabled=started,
+        )
+    with level_col:
+        selected_level = st.select_slider(
+            "📚 Choose your starting math level",
+            options=list(MATH_LEVELS),
+            value=int(S.get("math_level", 1)),
+            key="dragon_level_picker",
+            format_func=lambda value: str(value),
+            disabled=started,
+        )
+    S["player"] = selected_player
+    S["math_level"] = int(selected_level)
+    st.markdown(
+        f"<div class='drg-select-note'>Level {selected_level}: {MATH_LEVELS[int(selected_level)]['label']} · {math_level_note(int(selected_level))}</div>",
+        unsafe_allow_html=True,
+    )
+    if started:
+        st.caption(f"Dragon Master {S['run_player']} · Level {S['run_math_level']} · Your dragon's hearts carry between every world.")
+    else:
+        st.markdown("<div class='drg-help'>✨ Find the bright golden circle that says <b>TAP WORLD 1!</b> Pick one world at a time and follow the glowing trail.</div>", unsafe_allow_html=True)
+
+    with st.container(key="dragon_world_map"):
+        st.markdown(f"<div class='drg-map-wrap'>{globe_map()}</div>", unsafe_allow_html=True)
+        for index, world in enumerate(WORLDS):
+            available = index == S["unlocked_world"] and index not in S["completed_worlds"]
+            label = f"Tap World {index + 1}, {world['place']}" if available else f"World {index + 1}, {world['place']} — {'cleared' if index in S['completed_worlds'] else 'locked'}"
+            if st.button(label, key=f"world_hit_{index}", disabled=not available, help=f"World {index + 1}: {world['place']}. Face {world['boss']} and dragon {world['dragon']}."):
+                enter_world(index)
+                st.rerun()
+
+    if S.get("map_notice"):
+        st.markdown(f"<div class='store-alert'><strong>🎉 World cleared!</strong>{S['map_notice']}</div>", unsafe_allow_html=True)
+    if S.get("adventure_over"):
+        st.markdown("<div class='store-success'><div style='font-size:2.5rem'>🐉 🌟 🐉</div><strong>Maldred and Nightfang are defeated!</strong><br>The Starwilds are safe again!</div>", unsafe_allow_html=True)
+        if st.button("🏆 See the Hall of Heroes", key="map_leaderboard", use_container_width=True):
+            S["screen"] = "leaderboard"
+            st.rerun()
+
+
+@st.fragment(run_every="0.25s")
+def render_travel() -> None:
+    if S.get("screen") != "travel":
+        return
+    elapsed = time.time() - S.get("travel_started_at", time.time())
+    world = WORLDS[S["active_world"]]
+    rider_class = "rider-lola" if S["player"] == "Lola" else "rider-kate"
+    st.markdown(
+        f"<div class='travel-screen {rider_class}'>"
+        f"<div class='travel-cloud'></div><div class='travel-copy'><div style='font-size:2.6rem'>🐉 ☁️ ✨</div>"
+        f"<h1>Flying to {world['place']}!</h1><p>Hold on, Dragon Master {S['player']}!</p></div></div>",
+        unsafe_allow_html=True,
+    )
+    if elapsed >= TRAVEL_SECONDS:
+        now = time.time()
+        S["enemy_attack_start_at"] = now + ATTACK_INTRO_SECONDS
+        S["enemy_attack_hits"] = 0
+        S["screen"] = "battle"
+        st.rerun()
+
+
+@st.fragment(run_every="0.5s")
+def render_battle_scene() -> None:
+    if S.get("screen") != "battle":
+        return
+    update_enemy_attacks()
+    index = S["active_world"]
+    world = WORLDS[index]
+    now = time.time()
+    enemy_down = S["enemy_hp"] <= 0 and bool(S.get("defeat_started_at"))
+    enemy_down_elapsed = now - S["defeat_started_at"] if enemy_down else 0.0
+    hero_down = S["hero_hp"] <= 0 and bool(S.get("hero_defeat_started_at"))
+    hero_down_elapsed = now - S["hero_defeat_started_at"] if hero_down else 0.0
+    rider_class = "rider-lola" if S["player"] == "Lola" else "rider-kate"
+    health = max(0, min(100, int(S["hero_hp"])))
+    boss_health = max(0, int(S["enemy_hp"]))
+    boss_ratio = max(0.0, min(100.0, boss_health / max(1, world["hp"]) * 100))
+    enemy_width = ["35%", "38%", "42%", "48%", "56%"][index]
+    enemy_height = ["53%", "57%", "62%", "69%", "77%"][index]
+    hero_hurt = now < float(S.get("hero_hurt_until", 0.0))
+    enemy_hurt = now < float(S.get("enemy_hurt_until", 0.0))
+    enemy_class = " defeated" if enemy_down else (" hurt" if enemy_hurt else "")
+    hero_class = " defeated" if hero_down else (" hurt" if hero_hurt else "")
+    warning = ""
+    attack_has_started = now >= float(S.get("enemy_attack_start_at", now + 1))
+    if not enemy_down and not hero_down and not attack_has_started:
+        warning = f"<div class='arena-hurry'><b>🚨 QUICK, {S['player']}!</b><span>{world['boss']} is aiming a shadow bolt! Pick gear on the right and answer the math!</span></div>"
+    bolt = "<div class='shadow-bolt' aria-label='Shadow spell flying toward the hero dragon'></div>" if attack_has_started and not enemy_down and not hero_down else ""
+    new_item_id = S.get("new_gear_highlight")
+    new_item = GEAR.get(new_item_id) if new_item_id in S.get("gear_inventory", []) else None
+    reward = f"<div class='new-gear-burst'><b>✨ NEW DRAGON GEAR! ✨</b><span>{new_item['emoji']} {new_item['name']} is ready — tap its glowing button beside your dragon!</span></div>" if new_item and not enemy_down and not hero_down else ""
+    effect_id = S.get("last_item")
+    effect_item = GEAR.get(effect_id) if now < float(S.get("last_attack_until", 0.0)) else None
+    effect_html = ""
+    if effect_item and effect_item["kind"] == "attack":
+        effect_html = f"<div class='gear-projectile'>{effect_item['emoji']}</div><div class='gear-impact'>{effect_item['emoji']}✨</div><div class='damage-pop'>−{S.get('last_damage', 0)}!</div>"
+    shield_html = "<div class='shield-aura'></div>" if S.get("shield_blocks", 0) and now < float(S.get("shield_flash_until", 0.0)) else ""
+    if S.get("shield_blocks", 0) and not shield_html:
+        shield_html = "<div class='shield-aura' style='opacity:.42;animation:none'></div>"
+    win_overlay = ""
+    game_over_overlay = ""
+    if enemy_down and enemy_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
+        next_text = "Maldred and Nightfang are defeated — the Starwilds are safe!" if S.get("adventure_over") else f"World {index + 1} is cleared! Your dragon has kept its hearts."
+        win_overlay = f"<div class='battle-win'><div style='font-size:2.3rem'>🏆 🐉 ✨</div><h2>Winner!</h2><p>{next_text}</p></div>"
+    if hero_down and hero_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
+        game_over_overlay = f"<div class='battle-game-over'><div style='font-size:2.3rem'>💔 🐉</div><h2>Game Over</h2><p>Dragon Master {S['player']} ran out of hearts. Return home and try again!</p></div>"
+    arena = (
+        f"<div class='dragon-arena world-{index}' style='--enemy-width:{enemy_width};--enemy-height:{enemy_height}'>"
+        f"<div class='arena-sky-flare'></div><div class='arena-cloud-rail'></div>"
+        f"<div class='arena-world-name'>{world['emoji']} {world['place']} · {world['subtitle']}</div>"
+        f"{warning}{reward}{bolt}{effect_html}{shield_html}<div class='arena-ground-swoosh'></div>"
+        f"<div class='dragon-rider hero {rider_class}{hero_class}'><div class='rider-health'>Dragon Master {S['player']} · {health} / 100 hearts<div class='health-track'><span class='health-fill' style='width:{health}%'></span></div></div></div>"
+        f"<div class='dragon-rider enemy{enemy_class}'><div class='rider-health'>{world['boss']} + {world['dragon']} · {boss_health} HP<div class='health-track'><span class='health-fill' style='width:{boss_ratio:.1f}%'></span></div></div></div>"
+        f"{win_overlay}{game_over_overlay}</div>"
+    )
+    with st.container(key="battle_stage"):
+        st.markdown(arena, unsafe_allow_html=True)
+        if not enemy_down and not hero_down:
+            for inventory_index, gear_id in enumerate(S["gear_inventory"]):
+                item = GEAR[gear_id]
+                if item["kind"] == "shield":
+                    power = f"Blocks next hit"
+                else:
+                    power = f"{item['damage']} dragon power"
+                is_new = gear_id == S.get("new_gear_highlight")
+                label = f"✨ NEW! TAP TO USE\n{item['emoji']} {item['name']}\n{power}" if is_new else f"{item['emoji']} TAP TO USE\n{item['name']}\n{power}"
+                if st.button(label, key=f"equip_{inventory_index}", help=f"Tap to use {item['name']}"):
+                    use_gear(inventory_index)
+                    S["last_attack_until"] = time.time() + 1.35
+                    S["enemy_hurt_until"] = time.time() + .7 if item["kind"] == "attack" else 0.0
+                    S["hero_hurt_until"] = time.time() + .5 if item["kind"] == "shield" else 0.0
+                    st.rerun()
+        if enemy_down and enemy_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
+            button_text = "🏆 Go to the Hall of Heroes" if S.get("adventure_over") else "🌍 Keep going to the next world"
+            if st.button(button_text, key="dragon_victory_continue", use_container_width=True):
+                S["screen"] = "leaderboard" if S.get("adventure_over") else "map"
+                S["defeat_started_at"] = 0.0
+                st.rerun()
+        if hero_down and hero_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
+            if st.button("🏠 Return home and try again", key="dragon_game_over_home", use_container_width=True):
+                start_adventure(S["player"], int(S["math_level"]))
+                st.rerun()
+
+
+def render_gear_store() -> None:
+    with st.container(key="dragon_store"):
+        st.markdown("<div class='store-panel'><div style='font-size:2rem'>🛍️</div><h2>Dragon Gear Shop</h2><p>Tap one whole card. Get the correct answers to power up your dragon gear.</p></div>", unsafe_allow_html=True)
+        if S.get("new_gear_highlight") in S.get("gear_inventory", []):
+            item = GEAR[S["new_gear_highlight"]]
+            st.markdown(f"<div class='store-success'>🎉 {item['name']} earned!<br>Tap its glowing button beside your dragon to use it! 👇</div>", unsafe_allow_html=True)
+        elif S.get("shield_blocks", 0):
+            st.markdown(f"<div class='store-alert'><strong>🛡️ Dragon Shield ready</strong>{S['shield_blocks']} shadow bolt block{'s' if S['shield_blocks'] != 1 else ''} waiting.</div>", unsafe_allow_html=True)
+        st.markdown("<div class='gear-card-caption'>Choose gear to charge:</div>", unsafe_allow_html=True)
+        for gear_id, item in GEAR.items():
+            st.markdown(f"<style>.st-key-buy_{gear_id} button{{border-left-color:{item['color']}!important}}</style>", unsafe_allow_html=True)
+            if item["kind"] == "shield":
+                power = "Blocks the next shadow bolt"
+            else:
+                power = f"{item['damage']} damage"
+            label = f"{item['emoji']} {item['name']}\n{item['description']}\n🧠 {item['questions']} correct answers · 💥 {power}\n👇 TAP THIS CARD TO GET IT"
+            if st.button(label, key=f"buy_{gear_id}", help=f"Get {item['name']} by answering {item['questions']} questions", use_container_width=True):
+                begin_item_challenge(gear_id)
+                st.rerun()
+
+
+def render_battle() -> None:
+    world = WORLDS[S["active_world"]]
+    enemy_down = S["enemy_hp"] <= 0 and bool(S.get("defeat_started_at"))
+    hero_down = S["hero_hp"] <= 0 and bool(S.get("hero_defeat_started_at"))
+    if enemy_down:
+        heading = f"🌟 {world['boss']} and {world['dragon']} are defeated!"
+        direction = "Watch them disappear, then fly on to the next world!"
+    elif hero_down:
+        heading = "Your dragon needs a rest!"
+        direction = "Your hearts ran out. Return home to start a fresh adventure."
+    else:
+        heading = f"{world['boss']} and {world['dragon']} are guarding {world['place']}!"
+        direction = "Charge gear in the shop, answer the math, then tap the glowing gear beside your dragon!"
+    st.markdown(f"<div class='dragon-battle-title'><div class='eyebrow'>🐉 DRAGON MASTER BATTLE · WORLD {S['active_world'] + 1}</div><h1>{heading}</h1><p>{direction}</p></div>", unsafe_allow_html=True)
+    arena_col, store_col = st.columns([2.15, 1.15], gap="small", vertical_alignment="top")
+    with arena_col:
+        render_battle_scene()
+    with store_col:
+        if hero_down:
+            st.markdown("<div class='store-panel'><h2>💔 Game Over</h2><p>Your hearts stay with your dragon in every world. Start again when you are ready!</p></div>", unsafe_allow_html=True)
+        elif enemy_down:
+            st.markdown("<div class='store-panel'><h2>🏆 World won!</h2><p>Your dragon carried its remaining hearts to the next world.</p></div>", unsafe_allow_html=True)
+        else:
+            render_gear_store()
+
+
+@st.fragment(run_every="0.6s")
+def render_item_challenge() -> None:
+    if S.get("screen") != "spell_challenge":
+        return
+    update_enemy_attacks()
+    if S.get("hero_defeat_started_at"):
+        elapsed = time.time() - S["hero_defeat_started_at"]
+        player_class = "player-lola" if S["player"] == "Lola" else "player-kate"
+        st.markdown(f"<div class='challenge-dragon-banner {player_class}'><div class='challenge-dragon-sprite good defeated' style='animation-delay:-{min(elapsed, DEFEAT_ANIMATION_SECONDS):.2f}s'></div><div style='position:absolute;inset:0;background:#1b203533'></div></div>", unsafe_allow_html=True)
+        if elapsed >= DEFEAT_ANIMATION_SECONDS:
+            st.markdown(f"<div class='battle-game-over' style='position:relative;left:auto;top:auto;transform:none;margin:.5rem auto'><div style='font-size:2.3rem'>💔 🐉</div><h2>Game Over</h2><p>Dragon Master {S['player']} ran out of hearts. Return home and try again!</p></div>", unsafe_allow_html=True)
+            if st.button("🏠 Return home and try again", key="challenge_game_over_home", use_container_width=True):
+                start_adventure(S["player"], int(S["math_level"]))
+                st.rerun()
+        return
+    gear_id = S["challenge_item"]
+    item = GEAR[gear_id]
+    total = item["questions"]
+    question_index = S["challenge_index"]
+    problem = S["challenge_questions"][question_index]
+    world = WORLDS[S["active_world"]]
+    player_class = "player-lola" if S["player"] == "Lola" else "player-kate"
+    hp = max(0, min(100, int(S["hero_hp"])))
+    st.markdown(f"<div class='dragon-battle-title'><div class='eyebrow'>🐉 POWER UP YOUR GEAR · WORLD {S['active_world'] + 1}</div><h1>Quick, Dragon Master {S['player']}!</h1><p>Answer correctly to charge {item['name']}. Shadow bolts take 1 heart each time they hit.</p></div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='challenge-dragon-banner {player_class}'>"
+        f"<div class='challenge-dragon-sprite good'></div><div class='challenge-dragon-sprite bad'></div><div class='challenge-bolt'>🟣</div>"
+        f"<div class='challenge-hp'>Dragon Master {S['player']} · {hp} hearts<div class='health-track'><span class='health-fill' style='width:{hp}%'></span></div></div></div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(f"<div class='challenge-card' style='border-top:7px solid {item['color']}'><div style='font-size:2rem'>{item['emoji']}</div><h2>{item['name']}</h2><p>{item['description']}</p><span class='pill'>🧠 {total} correct answers to earn</span><span class='pill'>{item['damage'] if item['damage'] else '1 block'} {'power' if item['damage'] else 'against the next hit'}</span></div>", unsafe_allow_html=True)
+    st.progress(question_index / total, text=f"{question_index} of {total} correct answers · each answer charges your gear")
+    st.markdown(f"<div class='question-box'><div class='question-caption'>Dragon math · Question {question_index + 1} of {total}</div><div class='challenge-math'>{problem['expression']} = ?</div></div>", unsafe_allow_html=True)
+    if S.get("challenge_feedback"):
+        if S["challenge_feedback"].startswith("Yes"):
+            st.success(S["challenge_feedback"])
+        else:
+            st.info(S["challenge_feedback"])
+    hint_col, _ = st.columns([1, 3])
+    with hint_col:
+        if st.button("💡 Counting hint", key=f"challenge_hint_{question_index}_{S['challenge_attempt']}"):
+            st.info(problem["hint"])
+    with st.container(key="challenge_answers"):
+        options = st.columns(3, gap="medium")
+        for col, answer in zip(options, problem["choices"]):
+            with col:
+                if st.button(str(answer), key=f"challenge_answer_{question_index}_{S['challenge_attempt']}_{answer}", use_container_width=True):
+                    answer_challenge(answer)
+                    st.rerun()
+    if st.button("← Back to the dragon battle", key="leave_challenge", use_container_width=True):
+        S["screen"] = "battle"
+        S["challenge_feedback"] = ""
+        st.rerun()
+
+
+def render_leaderboard() -> None:
+    st.markdown("<div class='dragon-battle-title'><div class='eyebrow'>THE STARWILDS · HALL OF HEROES</div><h1>🏆 Dragon Master Leaderboard</h1><p>Math skills, hearts saved, and speedy flying earn a high score!</p></div>", unsafe_allow_html=True)
+    latest = S.get("latest_run")
+    if latest:
+        cols = st.columns(4, gap="small")
+        for col, (value, label) in zip(cols, [(f"🐉 {latest['player']}", "Dragon Master"), (latest["difficulty"], "Math level"), (f"💚 {latest['ending_health']} / 100", "Hearts left"), (latest["time"], "Adventure time")]):
+            with col:
+                st.markdown(f"<div class='leaderboard-summary'><span class='summary-value'>{value}</span><span class='summary-label'>{label}</span></div>", unsafe_allow_html=True)
+        st.success(f"🌟 {latest['player']} finished with **{latest['score']:,} points**!")
+    else:
+        st.info("Finish all five dragon worlds to add your first score to the Hall of Heroes.")
+    entries = S.get("leaderboard_entries", [])
+    if entries:
+        rows = [{"Rank": i, "Name": row["player"], "Difficulty": row["difficulty"], "Ending health": f"{row['ending_health']} / 100", "Time": row["time"], "Score": row["score"]} for i, row in enumerate(entries[:10], 1)]
+        st.dataframe(rows, use_container_width=True, hide_index=True, height=min(430, 48 + 36 * len(rows)))
+    else:
+        st.markdown("<div class='notice'>Your first completed adventure will appear here!</div>", unsafe_allow_html=True)
+    st.caption("Score = math level × 1,000 + ending hearts × 50 + speed bonus (1 point for each second under 30 minutes).")
+    if st.button("🔁 Fly a new adventure", key="new_adventure", type="primary", use_container_width=True):
+        start_adventure(S["player"], int(S["math_level"]))
+        st.rerun()
+
+
 def render_app() -> None:
+    if S.get("screen") == "spell_challenge" and S.get("challenge_item") not in GEAR:
+        S["screen"] = "map"
+    if int(S.get("active_world", 0)) not in range(len(WORLDS)):
+        S["active_world"] = 0
     if S["screen"] == "home":
         # The island map is now the opening screen; retain compatibility with
         # sessions that were sitting on the older start page during deployment.
         S["screen"] = "map"
     if S["screen"] == "map":
         render_map()
+    elif S["screen"] == "travel":
+        render_travel()
     elif S["screen"] == "battle":
         render_battle()
     elif S["screen"] == "spell_challenge":
-        render_spell_challenge()
+        render_item_challenge()
     elif S["screen"] == "leaderboard":
         render_leaderboard()
     else:
