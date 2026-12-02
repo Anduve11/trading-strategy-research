@@ -41,12 +41,12 @@ WORLDS = [
 
 
 GEAR = {
-    "fire_breath": {"name": "Fire Breath", "emoji": "🔥", "questions": 5, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
-    "dragon_shield": {"name": "Dragon Shield", "emoji": "🛡️", "questions": 5, "damage": 0, "kind": "shield", "effect": "shield", "color": "#5acbe5", "description": "A sparkling shield blocks the next shadow spell."},
-    "ice_blast": {"name": "Ice Blast", "emoji": "❄️", "questions": 10, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
-    "skyblade": {"name": "Skyblade Sword", "emoji": "⚔️", "questions": 10, "damage": 50, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
-    "thunder_roar": {"name": "Thunder Roar", "emoji": "⚡", "questions": 15, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
-    "starfire": {"name": "Starfire Spiral", "emoji": "🌠", "questions": 20, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
+    "fire_breath": {"label": "FIRE", "name": "Fire Breath", "emoji": "🔥", "questions": 2, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
+    "dragon_shield": {"label": "SHIELD", "name": "Dragon Shield", "emoji": "🛡️", "questions": 2, "damage": 0, "kind": "shield", "effect": "shield", "color": "#5acbe5", "description": "A sparkling shield blocks the next shadow spell."},
+    "ice_blast": {"label": "ICE", "name": "Ice Blast", "emoji": "❄️", "questions": 4, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
+    "skyblade": {"label": "SWORD", "name": "Skyblade Sword", "emoji": "⚔️", "questions": 20, "damage": 150, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
+    "thunder_roar": {"label": "THUNDER", "name": "Thunder Roar", "emoji": "⚡", "questions": 6, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
+    "starfire": {"label": "STARFIRE", "name": "Starfire Spiral", "emoji": "🌠", "questions": 8, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
 }
 
 TRAVEL_SECONDS = 2.8
@@ -567,7 +567,27 @@ COMPACT_CSS = r"""
 }
 @media(prefers-reduced-motion:reduce) {button {animation:none!important;box-shadow:0 0 0 4px #ffd655!important}}
 """
-CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + "</style>")
+GEAR_CSS = r"""
+/* A breathing ring makes every available gear card an obvious touch target. */
+.st-key-dragon_store [class*="st-key-buy_"] button {border:4px solid #ffc52d!important;animation:gear-beacon .85s ease-in-out infinite alternate!important}
+.st-key-dragon_store button p {font-size:.78rem!important;line-height:1.4!important;text-align:center}
+.st-key-dragon_store button p::first-line {font-size:.98rem!important;font-weight:1000}
+@keyframes gear-beacon {from{box-shadow:0 3px 0 #b37c23,0 0 0 1px #ffcf3888;filter:brightness(1)}to{box-shadow:0 4px 0 #b37c23,0 0 0 4px #ffd94c,0 0 20px 5px #ffdd51aa;filter:brightness(1.08)}}
+.st-key-ready_gear_tray {position:absolute!important;z-index:10;left:50%;top:14%;transform:translateX(-50%);width:min(80%,580px)!important;display:flex;flex-direction:row!important;justify-content:center;gap:.7rem;flex-wrap:wrap}
+.st-key-battle_stage .st-key-ready_gear_tray [class*="st-key-equip_"] {position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;flex:0 1 150px;width:150px!important}
+.st-key-ready_gear_tray button {min-height:78px!important;animation:gear-beacon .7s ease-in-out infinite alternate!important;border:4px solid white!important}
+.st-key-ready_gear_tray button p {font-size:.9rem!important;font-weight:1000!important;line-height:1.35!important}
+.dragon-rider.enemy {height:auto!important;width:var(--enemy-width)!important;background-image:none!important;animation:none;bottom:5%;right:2.5%}
+.enemy-body {position:relative;width:100%}
+.enemy-image {width:100%;aspect-ratio:3 / 2;background:var(--current-enemy) center / contain no-repeat}
+.dragon-rider.enemy .rider-health {top:-44px;max-width:100%}
+.enemy-body .shadow-bolt,.challenge-dragon-sprite.bad .shadow-bolt {left:var(--mouth-x,8%);top:var(--mouth-y,48%);width:22px;height:22px;transform:translate(-50%,-50%);animation:mouth-bolt 4.4s linear infinite;pointer-events:none}
+@keyframes mouth-bolt {0%,9%{left:var(--mouth-x,8%);top:var(--mouth-y,48%);opacity:0}10%{left:var(--mouth-x,8%);top:var(--mouth-y,48%);opacity:1}78.4%{left:var(--bolt-end-x,-115%);top:75%;opacity:1}83%,100%{left:var(--bolt-end-x,-115%);top:75%;opacity:0}}
+.challenge-dragon-sprite.bad {background:none!important;height:auto!important;bottom:3%;--bolt-end-x:-120%}
+.challenge-dragon-sprite.bad .enemy-image {aspect-ratio:3 / 2}
+@media(prefers-reduced-motion:reduce) {.st-key-dragon_store button,.st-key-ready_gear_tray button {animation:none!important;box-shadow:0 0 0 4px #ffd655!important}}
+"""
+CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + COMPACT_CSS + GEAR_CSS + "</style>")
 
 
 def init_state() -> None:
@@ -601,7 +621,8 @@ S = st.session_state
 def inline_art(filename: str) -> str:
     image_path = Path(__file__).resolve().parent / "static" / filename
     encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
-    return f"data:image/webp;base64,{encoded}"
+    mime = "image/png" if image_path.suffix == ".png" else "image/webp"
+    return f"data:{mime};base64,{encoded}"
 
 
 # Embed only artwork used on the current screen. This avoids sending the full
@@ -609,14 +630,15 @@ def inline_art(filename: str) -> str:
 player_art = f"dragon_rider_{str(S.get('player', 'Kate')).lower()}.webp"
 screen = S.get("screen", "map")
 world_index = max(0, min(len(WORLDS) - 1, int(S.get("active_world", 0))))
+enemy_art = ["enemy_meadow.webp", "enemy_forest.webp", "enemy_crystal.webp", "enemy_storm.webp", "dragon_rider_maldred.webp"][world_index]
 if screen == "map":
     screen_art = ("dragon_world_globe.webp",)
 elif screen == "travel":
     screen_art = (player_art,)
 elif screen == "battle":
-    screen_art = (WORLDS[world_index]["background"], player_art, "dragon_rider_maldred.webp")
+    screen_art = (WORLDS[world_index]["background"], player_art, enemy_art)
 elif screen == "spell_challenge":
-    screen_art = (player_art, "dragon_rider_maldred.webp")
+    screen_art = (player_art, enemy_art)
 else:
     screen_art = ()
 
@@ -625,11 +647,13 @@ else:
 art_variables = []
 for art_file in ("dragon_world_globe.webp", "dragon_rider_kate.webp",
                  "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
+                 "enemy_meadow.webp", "enemy_forest.webp", "enemy_crystal.webp", "enemy_storm.webp",
                  *(world["background"] for world in WORLDS)):
-    variable = "--art-" + art_file.removesuffix(".webp").replace("_", "-")
+    variable = "--art-" + art_file.rsplit(".", 1)[0].replace("_", "-")
     CSS = CSS.replace(f"url('/app/static/{art_file}')", f"var({variable}, none)")
     if art_file in screen_art:
         art_variables.append(f"{variable}:url('{inline_art(art_file)}')")
+art_variables.append("--current-enemy:var(--art-" + enemy_art.rsplit(".", 1)[0].replace("_", "-") + ")")
 CSS = CSS.replace("</style>", ":root{" + ";".join(art_variables) + "}</style>")
 
 st.markdown(CSS, unsafe_allow_html=True)
@@ -1296,7 +1320,10 @@ def render_battle_scene() -> None:
     health = max(0, min(100, int(S["hero_hp"])))
     boss_health = max(0, int(S["enemy_hp"]))
     boss_ratio = max(0.0, min(100.0, boss_health / max(1, world["hp"]) * 100))
-    enemy_width = ["35%", "38%", "42%", "48%", "56%"][index]
+    enemy_size = [32, 36, 40, 44, 48][index]
+    enemy_width = f"{enemy_size}%"
+    bolt_end_x = (22 - (97.5 - enemy_size)) / enemy_size * 100
+    bolt_phase = (now - float(S.get("enemy_attack_start_at", now))) % ATTACK_INTERVAL_SECONDS
     enemy_height = ["53%", "57%", "62%", "69%", "77%"][index]
     hero_hurt = now < float(S.get("hero_hurt_until", 0.0))
     enemy_hurt = now < float(S.get("enemy_hurt_until", 0.0))
@@ -1306,10 +1333,7 @@ def render_battle_scene() -> None:
     attack_has_started = now >= float(S.get("enemy_attack_start_at", now + 1))
     if not enemy_down and not hero_down and not attack_has_started:
         warning = f"<div class='arena-hurry'><b>🚨 QUICK, {S['player']}!</b><span>{world['boss']} is aiming a shadow bolt! Choose gear above!</span></div>"
-    bolt = "<div class='shadow-bolt' aria-label='Shadow spell flying toward the hero dragon'></div>" if attack_has_started and not enemy_down and not hero_down else ""
-    new_item_id = S.get("new_gear_highlight")
-    new_item = GEAR.get(new_item_id) if new_item_id in S.get("gear_inventory", []) else None
-    reward = f"<div class='new-gear-burst'><b>✨ NEW DRAGON GEAR! ✨</b><span>{new_item['emoji']} {new_item['name']} is ready — tap its glowing button beside your dragon!</span></div>" if new_item and not enemy_down and not hero_down else ""
+    bolt = f"<div class='shadow-bolt' style='animation-delay:-{bolt_phase:.3f}s' aria-label='Shadow spell flying toward the hero dragon'></div>" if attack_has_started and not enemy_down and not hero_down else ""
     effect_id = S.get("last_item")
     effect_item = GEAR.get(effect_id) if now < float(S.get("last_attack_until", 0.0)) else None
     effect_html = ""
@@ -1323,31 +1347,30 @@ def render_battle_scene() -> None:
     if hero_down and hero_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
         game_over_overlay = f"<div class='battle-game-over'><div style='font-size:2.3rem'>💔 🐉</div><h2>Game Over</h2><p>Dragon Master {S['player']} ran out of hearts. Return home and try again!</p></div>"
     arena = (
-        f"<div class='dragon-arena world-{index}' style='--enemy-width:{enemy_width};--enemy-height:{enemy_height}'>"
+        f"<div class='dragon-arena world-{index}' style='--enemy-width:{enemy_width};--enemy-height:{enemy_height};--bolt-end-x:{bolt_end_x:.2f}%;--mouth-x:7%;--mouth-y:54%'>"
         f"<div class='arena-sky-flare'></div><div class='arena-cloud-rail'></div>"
         f"<div class='arena-world-name'>{world['emoji']} {world['place']} · {world['subtitle']}</div>"
-        f"{warning}{reward}{bolt}{effect_html}{shield_html}<div class='arena-ground-swoosh'></div>"
+        f"{warning}{effect_html}{shield_html}<div class='arena-ground-swoosh'></div>"
         f"<div class='dragon-rider hero {rider_class}{hero_class}'><div class='rider-health'>Dragon Master {S['player']} · {health} / 100 hearts<div class='health-track'><span class='health-fill' style='width:{health}%'></span></div></div></div>"
-        f"<div class='dragon-rider enemy{enemy_class}'><div class='rider-health'>{world['boss']} + {world['dragon']} · {boss_health} HP<div class='health-track'><span class='health-fill' style='width:{boss_ratio:.1f}%'></span></div></div></div>"
+        f"<div class='dragon-rider enemy{enemy_class}'><div class='enemy-body'><div class='enemy-image'></div>{bolt}</div><div class='rider-health'>{world['boss']} + {world['dragon']} · {boss_health} HP<div class='health-track'><span class='health-fill' style='width:{boss_ratio:.1f}%'></span></div></div></div>"
         f"{win_overlay}{game_over_overlay}</div>"
     )
     with st.container(key="battle_stage"):
         st.markdown(arena, unsafe_allow_html=True)
         if not enemy_down and not hero_down:
-            for inventory_index, gear_id in enumerate(S["gear_inventory"]):
-                item = GEAR[gear_id]
-                if item["kind"] == "shield":
-                    power = f"Blocks next hit"
-                else:
-                    power = f"{item['damage']} dragon power"
-                is_new = gear_id == S.get("new_gear_highlight")
-                label = f"✨ NEW! TAP TO USE\n{item['emoji']} {item['name']}\n{power}" if is_new else f"{item['emoji']} TAP TO USE\n{item['name']}\n{power}"
-                if st.button(label, key=f"equip_{inventory_index}", help=f"Tap to use {item['name']}"):
-                    use_gear(inventory_index)
-                    S["last_attack_until"] = time.time() + 1.35
-                    S["enemy_hurt_until"] = time.time() + .7 if item["kind"] == "attack" else 0.0
-                    S["hero_hurt_until"] = time.time() + .5 if item["kind"] == "shield" else 0.0
-                    st.rerun()
+            with st.container(key="ready_gear_tray"):
+                # Newest gear comes first and is always centered at the top of the arena.
+                order = list(reversed(range(len(S["gear_inventory"]))))
+                for slot, inventory_index in enumerate(order):
+                    gear_id = S["gear_inventory"][inventory_index]
+                    item = GEAR[gear_id]
+                    label = f"{item['emoji']} {item['label']}\nTAP TO USE"
+                    if st.button(label, key=f"equip_{inventory_index}", use_container_width=True):
+                        use_gear(inventory_index)
+                        S["last_attack_until"] = time.time() + 1.35
+                        S["enemy_hurt_until"] = time.time() + .7 if item["kind"] == "attack" else 0.0
+                        S["hero_hurt_until"] = time.time() + .5 if item["kind"] == "shield" else 0.0
+                        st.rerun()
         if enemy_down and enemy_down_elapsed >= DEFEAT_ANIMATION_SECONDS:
             button_text = "🏆 YOU WON!\nHall of Heroes →" if S.get("adventure_over") else "🏆 YOU WON!\nNext world →"
             if st.button(button_text, key="dragon_victory_continue", use_container_width=True):
@@ -1365,8 +1388,8 @@ def render_gear_store() -> None:
         columns = st.columns(len(GEAR), gap="small")
         for col, (gear_id, item) in zip(columns, GEAR.items()):
             with col:
-                power = "Block hit" if item["kind"] == "shield" else f"{item['damage']} Damage"
-                if st.button(f"{item['emoji']}\n{power}", key=f"buy_{gear_id}", use_container_width=True,
+                power = "" if item["kind"] == "shield" else f"\n{item['damage']} Damage"
+                if st.button(f"{item['emoji']} {item['label']}{power}", key=f"buy_{gear_id}", use_container_width=True,
                              disabled=S["hero_hp"] <= 0 or S["enemy_hp"] <= 0):
                     begin_item_challenge(gear_id)
                     st.rerun()
@@ -1405,7 +1428,7 @@ def render_item_challenge() -> None:
     st.markdown(f"<div class='compact-battle-heading'>{item['emoji']} Power up · {S['player']}</div>", unsafe_allow_html=True)
     st.markdown(
         f"<div class='challenge-dragon-banner {player_class}'>"
-        f"<div class='challenge-dragon-sprite good'></div><div class='challenge-dragon-sprite bad'></div><div class='challenge-bolt'>🟣</div>"
+        f"<div class='challenge-dragon-sprite good'></div><div class='challenge-dragon-sprite bad'><div class='enemy-image'></div><div class='shadow-bolt'></div></div>"
         f"<div class='challenge-hp'>Dragon Master {S['player']} · {hp} hearts<div class='health-track'><span class='health-fill' style='width:{hp}%'></span></div></div></div>",
         unsafe_allow_html=True,
     )
