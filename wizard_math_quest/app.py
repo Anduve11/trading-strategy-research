@@ -503,7 +503,28 @@ DRAGON_CSS = r"""
 }
 @keyframes bolt-swoop-mobile {0%,9%{left:77%;top:45%;opacity:0;transform:scale(.5)}14%{opacity:1}75%{left:20%;top:66%;opacity:1;transform:scale(1.1)}100%{left:15%;top:70%;opacity:0;transform:scale(.5)}}
 """
-CSS = CSS.replace("</style>", DRAGON_CSS + "</style>")
+TABLET_CSS = r"""
+/* Keep touch buttons still while tapping; Safari can retain hover after a tap. */
+button {touch-action:manipulation}
+.st-key-dragon_world_map {gap:0!important}
+.st-key-dragon_world_map [class*="st-key-world_hit_"] .stButton {height:100%!important;width:100%!important}
+.st-key-dragon_world_map .drg-map-wrap {box-sizing:border-box;width:100%}
+@media (hover:none) and (pointer:coarse) {
+ div.stButton > button:hover {transform:none!important}
+ .world-marker {pointer-events:none}
+}
+/* Stack the shop below the arena on narrower iPads and Split View. */
+@media (max-width:900px) {
+ .st-key-dragon_battle_layout [data-testid="stHorizontalBlock"] {flex-wrap:wrap!important}
+ .st-key-dragon_battle_layout [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width:100%!important;flex:1 1 100%!important;min-width:0!important}
+ .drg-intro {flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce) {
+ .world-marker.open .world-number,.world-start-hint,.arena-sky-flare,
+ .arena-cloud-rail,.dragon-rider.hero,.dragon-rider.enemy {animation:none!important}
+}
+"""
+CSS = CSS.replace("</style>", DRAGON_CSS + TABLET_CSS + "</style>")
 
 
 def init_state() -> None:
@@ -533,6 +554,7 @@ init_state()
 S = st.session_state
 
 
+@st.cache_data(show_spinner=False, max_entries=16)
 def inline_art(filename: str) -> str:
     image_path = Path(__file__).resolve().parent / "static" / filename
     encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
@@ -555,8 +577,17 @@ elif screen == "spell_challenge":
 else:
     screen_art = ()
 
-for art_file in screen_art:
-    CSS = CSS.replace(f"/app/static/{art_file}", inline_art(art_file))
+# Define each image once, even when several scene selectors use the same art.
+# Repeating data URLs made every full rerun unnecessarily large on tablets.
+art_variables = []
+for art_file in ("dragon_world_globe.webp", "dragon_rider_kate.webp",
+                 "dragon_rider_lola.webp", "dragon_rider_maldred.webp",
+                 *(world["background"] for world in WORLDS)):
+    variable = "--art-" + art_file.removesuffix(".webp").replace("_", "-")
+    CSS = CSS.replace(f"url('/app/static/{art_file}')", f"var({variable}, none)")
+    if art_file in screen_art:
+        art_variables.append(f"{variable}:url('{inline_art(art_file)}')")
+CSS = CSS.replace("</style>", ":root{" + ";".join(art_variables) + "}</style>")
 
 st.markdown(CSS, unsafe_allow_html=True)
 
@@ -1181,7 +1212,7 @@ def render_map() -> None:
         for index, world in enumerate(WORLDS):
             available = index == S["unlocked_world"] and index not in S["completed_worlds"]
             label = f"Tap World {index + 1}, {world['place']}" if available else f"World {index + 1}, {world['place']} — {'cleared' if index in S['completed_worlds'] else 'locked'}"
-            if st.button(label, key=f"world_hit_{index}", disabled=not available, help=f"World {index + 1}: {world['place']}. Face {world['boss']} and dragon {world['dragon']}."):
+            if st.button(label, key=f"world_hit_{index}", disabled=not available):
                 enter_world(index)
                 st.rerun()
 
@@ -1333,7 +1364,8 @@ def render_battle() -> None:
         heading = f"{world['boss']} and {world['dragon']} are guarding {world['place']}!"
         direction = "Charge gear in the shop, answer the math, then tap the glowing gear beside your dragon!"
     st.markdown(f"<div class='dragon-battle-title'><div class='eyebrow'>🐉 DRAGON MASTER BATTLE · WORLD {S['active_world'] + 1}</div><h1>{heading}</h1><p>{direction}</p></div>", unsafe_allow_html=True)
-    arena_col, store_col = st.columns([2.15, 1.15], gap="small", vertical_alignment="top")
+    with st.container(key="dragon_battle_layout"):
+        arena_col, store_col = st.columns([2.15, 1.15], gap="small", vertical_alignment="top")
     with arena_col:
         render_battle_scene()
     with store_col:
