@@ -10,7 +10,7 @@ import streamlit as st
 
 
 st.set_page_config(
-    page_title="The Starwilds Dragon Masters",
+    page_title="Jensen Dragon Masters",
     page_icon="🐉",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -44,9 +44,9 @@ GEAR = {
     "fire_breath": {"label": "FIRE", "name": "Fire Breath", "emoji": "🔥", "questions": 5, "damage": 25, "kind": "attack", "effect": "fire", "color": "#ff9a3c", "description": "Your dragon breathes a bright, swooshy stream of fire."},
     "dragon_shield": {"label": "Health Boost", "name": "Health Boost", "emoji": "❤️", "questions": 5, "damage": 0, "heal": 25, "kind": "heal", "effect": "heal", "color": "#65db8c", "description": "Restore 25 hearts, up to 100."},
     "ice_blast": {"label": "ICE", "name": "Ice Blast", "emoji": "❄️", "questions": 7, "damage": 50, "kind": "attack", "effect": "ice", "color": "#62d5f5", "description": "A chilly breath freezes the bad dragon in a swirl of snow."},
-    "skyblade": {"label": "SWORD", "name": "Skyblade Sword", "emoji": "⚔️", "questions": 20, "damage": 150, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
     "thunder_roar": {"label": "THUNDER", "name": "Thunder Roar", "emoji": "⚡", "questions": 10, "damage": 75, "kind": "attack", "effect": "electric", "color": "#ffe15b", "description": "A crackling shock leaps from dragon to dragon."},
     "starfire": {"label": "STARFIRE", "name": "Starfire Spiral", "emoji": "🌠", "questions": 15, "damage": 100, "kind": "attack", "effect": "star", "color": "#dc75ff", "description": "A mighty spiral of starlight sweeps across the sky."},
+    "skyblade": {"label": "SWORD", "name": "Skyblade Sword", "emoji": "⚔️", "questions": 20, "damage": 150, "kind": "attack", "effect": "slash", "color": "#b28aff", "description": "The rider swings a shining sword through the clouds."},
 }
 
 TRAVEL_SECONDS = 2.8
@@ -588,6 +588,10 @@ GEAR_CSS = r"""
 @media(prefers-reduced-motion:reduce) {.st-key-dragon_store button,.st-key-ready_gear_tray button {animation:none!important;box-shadow:0 0 0 4px #ffd655!important}}
 """
 HEALTH_CSS = r"""
+/* Ensure the starting-level label stays legible under every browser theme. */
+.st-key-dragon_level_picker label,
+.st-key-dragon_level_picker [data-testid="stWidgetLabel"],
+.st-key-dragon_level_picker [data-testid="stWidgetLabel"] * {color:#302853!important;-webkit-text-fill-color:#302853!important}
 /* Stronger focus for the earned, actionable gear control. */
 .st-key-dragon_store .st-key-buy_dragon_shield button p,.st-key-dragon_store .st-key-buy_dragon_shield button p::first-line {font-size:.84rem!important}
 .st-key-battle_stage .st-key-ready_gear_tray [class*="st-key-equip_"] {flex:0 1 200px!important;width:200px!important;isolation:isolate}
@@ -1254,7 +1258,7 @@ def render_item_challenge() -> None:
 def render_map() -> None:
     started = bool(S.get("adventure_started_at"))
     st.markdown(
-        f"<div class='drg-intro'><h1>🐉 Dragon Masters</h1>"
+        f"<div class='drg-intro'><h1>🐉 Jensen Dragon Masters</h1>"
         f"<div class='drg-chip'>🌟 {len(S['completed_worlds'])} / 5 worlds saved</div></div>",
         unsafe_allow_html=True,
     )
